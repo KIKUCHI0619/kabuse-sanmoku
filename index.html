@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>かぶせ三目並べ</title>
+<meta name="claude:search" content="かぶせ三目並べ。大中小のカップを相手のカップにかぶせながら3つ並べる対戦ボードゲーム。2人対戦とコンピューター対戦（最強あり）、先攻後攻の選択があり、勝つと使えるカップが減るハンデつきで先に3勝した方が優勝。負けている側が★つきの小で勝つと即優勝になる逆転ルールをオンオフできる。黄色い背景に赤と青の顔つきカップ。Gobblet風の三目並べ、マルバツゲーム、tic-tac-toe。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@500;700&display=swap">
+<style>
+:root{--bg:#ffc72e;--ink:#2b1a3d;--red:#e23d2e;--blue:#1f5fd0;--c:min(26vw,12vh,132px)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:light;background:var(--bg);color:var(--ink);font:500 16px/1.55 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip}
+main{max-width:1000px;margin:auto;padding:16px}
+h1{font:400 clamp(24px,5vw,38px)/1.05 "Dela Gothic One","Zen Maru Gothic",sans-serif;margin:0}
+header,.acts{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
+.acts{justify-content:center;margin-top:12px}
+select,.b{font:700 16px "Zen Maru Gothic",sans-serif;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:12px;min-height:44px;padding:0 14px;cursor:pointer}
+.b:disabled{opacity:.45;cursor:default}
+.b.go{background:var(--ink);color:#fff}
+label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+input{width:20px;height:20px;accent-color:var(--ink)}
+:focus-visible{outline:4px solid #fff;outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+#msg{text-align:center;font-weight:700;font-size:18px;min-height:48px;display:grid;place-content:center;margin:4px 0}
+#game{display:grid;gap:10px;justify-content:center;grid-template-columns:minmax(0,1fr)}
+#p1{order:0}#board{order:1}#p0{order:2}
+#board{display:grid;grid-template-columns:repeat(3,var(--c));gap:8px;padding:12px;background:var(--ink);border-radius:24px;justify-self:center;box-shadow:0 8px 0 #d99a00}
+#board button{position:relative;width:var(--c);height:var(--c);border:0;border-radius:14px;background:#fff6dc;padding:0;display:grid;place-items:center;cursor:pointer}
+#board .ok{background:#bff0dc;box-shadow:inset 0 0 0 4px #12976a}
+#board .sel{background:#ffe48a;box-shadow:inset 0 0 0 4px #e29a00}
+#board .win{background:#ffe066;box-shadow:0 0 0 5px #fff}
+svg{display:block;pointer-events:none}
+.z0{width:46%}.z1{width:70%}.z2{width:96%}
+.in{position:absolute;left:6px;top:6px;display:flex;gap:3px}
+.in i{font:700 13px/20px "Zen Maru Gothic",sans-serif;width:20px;height:20px;border-radius:50%;color:#fff;text-align:center}
+.t0{background:var(--red)}.t1{background:var(--blue)}
+section{border-radius:20px;padding:10px 12px;color:#fff;opacity:.86}
+section.on{opacity:1;box-shadow:0 0 0 4px #fff}
+.nm{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 10px;font-weight:700}
+.stars svg{display:inline-block;width:22px;vertical-align:-4px}
+.hand{display:flex;justify-content:space-between;align-items:end}
+.hand button{--h:calc(var(--c)*.62);width:calc(var(--h)*var(--k));min-width:36px;height:calc(var(--h)*var(--k) + 26px);min-height:56px;background:none;border:0;border-radius:12px;padding:0;color:#fff;font:700 13px/22px "Zen Maru Gothic",sans-serif;display:flex;flex-direction:column;justify-content:end;align-items:center;cursor:pointer}
+.hand svg{width:100%}
+.hand button:disabled{cursor:default;opacity:1}.hand button:disabled svg{opacity:.18;filter:grayscale(1)}
+.hand .off{text-decoration:line-through}
+.hand .sel{background:#ffffff55}
+.pull{touch-action:none}
+.pop svg{animation:pop .28s}
+@keyframes pop{from{transform:translateY(-40%) scale(1.15)}}
+#ghost{position:fixed;z-index:9;pointer-events:none;width:var(--c);display:none;place-items:center;transform:translate(-50%,-60%)}
+.rules{margin-top:24px;padding-top:16px;border-top:3px solid var(--ink)}
+h2{font:400 20px/1.2 "Dela Gothic One",sans-serif;margin:0 0 8px}
+ul{margin:0;padding-left:1.3em;max-width:60ch}
+@media(min-width:660px){
+:root{--c:min(16vw,20vh,150px)}
+#game{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:stretch}
+#p0{order:0}#p1{order:2}
+section{display:flex;flex-direction:column}
+.hand{flex:1;flex-direction:column-reverse;justify-content:space-around;align-items:center;gap:4px}
+.hand span{display:flex;align-items:end;gap:4px}
+.hand button{--h:calc(var(--c)*.6)}
+}
+@media(max-width:659px){.hand span{display:flex;align-items:end;gap:2px}}
+@media(prefers-reduced-motion:reduce){.pop svg{animation:none}}
+</style></head><body><main>
+<header><h1>かぶせ三目並べ</h1><select id="mode" aria-label="対戦相手"><option value="2">2人で対戦</option><option value="c1">コンピューター よわい</option><option value="c2">コンピューター ふつう</option><option value="c3">コンピューター つよい</option><option value="c4">コンピューター 最強</option></select></header>
+<p id="msg" role="status"></p>
+<div id="game"><section id="p0" class="t0"></section><div id="board"></div><section id="p1" class="t1"></section></div>
+<div class="acts"><label for="first">先攻<select id="first"><option value="0"></option><option value="1"></option><option value="auto">負けた人</option></select></label><button class="b go" id="next" hidden></button><button class="b" id="undo">1手もどす</button><button class="b" id="reset">最初からやり直す</button><label><input type="checkbox" id="star">★逆転ルール</label><label><input type="checkbox" id="peek">かぶせた中身を表示</label></div>
+<div class="rules"><h2>ルール</h2><ul>
+<li>1人6個（小2・中2・大2）。自分のカップを縦・横・斜めに3つ並べたら勝ち。</li>
+<li>空きマスに置くか、<b>相手の自分より小さいカップ</b>にかぶせる。自分のカップにはかぶせられない。</li>
+<li>置いたカップは、手持ちから出す代わりに動かせる。<b>かぶせられていたカップはそのマスに残り、また姿を見せる</b>。</li>
+<li>動かしたせいで相手の3つが並んでしまったら、相手の勝ち。</li>
+<li>1勝した人は次から<b>中が1個抜ける</b>。2勝したら<b>大が1個抜けて、中は戻る</b>。先に3勝で優勝。</li>
+<li><b>★逆転ルール</b>（オンオフできる）：勝ち数で負けている人は、小2個のうち1個が★つきになる。<b>★が見えている状態で3つの列に入って勝つと、その時点で優勝</b>。勝ち数が同じときは★なし。</li>
+<li>先攻は「負けた人」「赤」「青」から選べる（最初の回の「負けた人」は赤が先攻）。同じ盤面が3回出たら引き分け。</li></ul></div>
+</main><div id="ghost"></div>
+<script>{
+const $=i=>document.getElementById(i),N=['小','中','大'],K=[.46,.7,.96],KEY='kabuse3';
+const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+// 駒 = プレイヤー*3 + サイズ。マスは下から上への配列
+const own=c=>c<3?0:1,siz=c=>c%3,top=a=>a.length?a[a.length-1]:-1;
+const cap=(w,z)=>(w===1&&z===1)||(w===2&&z===2)?1:2;
+const fresh=(first=0,wins=[0,0])=>({b:Array.from({length:9},()=>[]),turn:first,first,wins,past:[],over:null,last:-1,mark:ui.star&&wins[0]!==wins[1]?{p:wins[0]<wins[1]?0:1,at:-1}:null});
+let S,ui={mode:'c2',peek:true,first:'auto',star:true},sel=null,timer=0,note='';
+const hand=(b,p,z)=>cap(S.wins[p],z)-b.flat().filter(c=>c===p*3+z).length;
+const line=(b,p)=>L.find(l=>l.every(i=>b[i].length&&own(top(b[i]))===p));
+// ★つきの小。at は今いるマス(-1は手持ち)。小は必ず一番下なので、マス番号だけで特定できる
+const starLine=(b,k)=>k&&k.at>=0&&top(b[k.at])===k.p*3?L.find(l=>l.includes(k.at)&&l.every(i=>b[i].length&&own(top(b[i]))===k.p)):undefined;
+const markAfter=(b,p,m,k)=>!k||k.p!==p||(m.from===undefined?m.z!==0||!m.mk:m.from!==k.at||siz(top(b[m.from]))!==0)?k:{p,at:m.to};
+const can=(a,c)=>!a.length||(own(top(a))!==own(c)&&siz(top(a))<siz(c));
+function moves(b,p){const r=[];
+ for(const z of [2,1,0])if(hand(b,p,z)>0)for(let i=0;i<9;i++)if(can(b[i],p*3+z))r.push({z,to:i});
+ for(let f=0;f<9;f++){const c=top(b[f]);if(c>=0&&own(c)===p)for(let i=0;i<9;i++)if(i!==f&&can(b[i],c))r.push({from:f,to:i})}
+ return r}
+const put=(b,p,m)=>{b[m.to].push(m.from===undefined?p*3+m.z:b[m.from].pop())};
+const back=(b,p,m)=>{const c=b[m.to].pop();if(m.from!==undefined)b[m.from].push(c)};
+// 相手の列が先に判定される(持ち上げて見せたら負け)
+const result=(b,p)=>line(b,1-p)?1-p:line(b,p)?p:-1;
+
+function score(b,p){let s=0;
+ for(const l of L){let a=0,o=0;for(const i of l){const c=top(b[i]);if(c>=0)own(c)===p?a++:o++}
+  if(!o)s+=a*a*3;if(!a)s-=o*o*3}
+ for(let i=0;i<9;i++){const c=top(b[i]);if(c>=0)s+=(own(c)===p?1:-1)*(siz(c)+(i===4?2:0)+(b[i].length>1?1:0))}
+ return s}
+let end=0;
+function nega(b,p,d,al,be){
+ if(performance.now()>end)throw 0;
+ if(!d)return score(b,p);
+ const ms=moves(b,p);if(!ms.length)return 0;
+ for(const m of ms){put(b,p,m);const r=result(b,p);
+  let v;try{v=r===p?1000+d:r>=0?-1000-d:-nega(b,1-p,d-1,-be,-al)}finally{back(b,p,m)}
+  if(v>al)al=v;if(al>=be)break}
+ return al}
+function think(b,p,lv){
+ let ms=moves(b,p).map(m=>({m,v:Math.random()}));ms.sort((x,y)=>x.v-y.v);
+ if(lv===1&&Math.random()<.35)return ms[0].m;
+ end=performance.now()+(lv===3?700:3000);let best=ms[0].m;
+ try{for(let d=1;d<=(lv===3?6:lv);d++){let al=-1e9,bm=best;
+  for(const e of ms){put(b,p,e.m);const r=result(b,p);
+   try{e.v=r===p?1000+d:r>=0?-1000-d:-nega(b,1-p,d-1,-1e9,-al)}finally{back(b,p,e.m)}
+   if(e.v>al){al=e.v;bm=e.m}}
+  best=bm;ms.sort((x,y)=>(y.m===bm)-(x.m===bm)||y.v-x.v);if(Math.abs(al)>=1000)break}}catch(e){if(e!==0)throw e}
+ return best}
+
+// 最強CPU。マスの状態は3進3桁(小・中・大それぞれ 0なし 1赤 2青)。対称形をまとめた置換表つき反復深化
+function engine(){
+ const P3=[1,3,9],TOP=new Int8Array(27).fill(-1),L=[7,56,448,73,146,292,273,84],WIN=new Uint8Array(512),BITS=new Uint8Array(512);
+ for(let s=1;s<27;s++)for(let z=0;z<3;z++){const o=(s/P3[z]|0)%3;if(o)TOP[s]=(o-1)*3+z}
+ for(let m=0;m<512;m++){WIN[m]=L.some(l=>(m&l)===l)?1:0;for(let i=0;i<9;i++)BITS[m]+=m>>i&1}
+ const rot=i=>i%3*3+2-(i/3|0),flip=i=>(i/3|0)*3+2-i%3,SY=[];
+ for(let f=0;f<2;f++){let a=[...Array(9).keys()];if(f)a=a.map(flip);for(let r=0;r<4;r++){SY.push(a);a=a.map(rot)}}
+ let seed=12345;const rnd=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return t^t>>>14};
+ const ZA=new Int32Array(8*243),ZB=new Int32Array(8*243);
+ for(let c=0;c<9;c++)for(let v=1;v<27;v++){const a=rnd(),b=rnd();for(let s=0;s<8;s++){const i=SY[s].indexOf(c);ZA[(i*27+v)*8+s]=a;ZB[(i*27+v)*8+s]=b}}
+ const ZM=new Int32Array(144);
+ for(let c=0;c<9;c++){const a=rnd(),b=rnd();for(let s=0;s<8;s++){const i=SY[s].indexOf(c);ZM[i*16+s]=a;ZM[i*16+s+8]=b}}
+ const SZ=1<<21,KA=new Int32Array(SZ),KB=new Int32Array(SZ),VA=new Int16Array(SZ),IN=new Int16Array(SZ),DF=new Int8Array(SZ);
+ const S=new Int8Array(9),H=new Int8Array(6),own=[0,0],ha=new Int32Array(8),hb=new Int32Array(8),hist=new Int32Array(2*16*16),buf=[],W=20000,W1=10000,MATE=9000;
+ for(let i=0;i<64;i++)buf.push(new Int32Array(128));
+ let caps='',end=0,nodes=0;
+ // ★の小: SP=持ち主(-1なし) MK=いるマス(-1は手持ち)。評価は ★勝ち=W > ふつうの勝ち=W1 > 引き分け
+ let SP=-1,MK=-1;
+ const mark=c=>{for(const q of [MK,c])if(q>=0)for(let s=0;s<8;s++){ha[s]^=ZM[q*16+s];hb[s]^=ZM[q*16+s+8]}MK=c};
+ const starOn=p=>{if(SP!==p||MK<0||TOP[S[MK]]!==p*3)return false;for(let k=0;k<8;k++)if(L[k]>>MK&1&&(own[p]&L[k])===L[k])return true;return false};
+ const set=(i,v)=>{const o=S[i],a=(i*27+o)*8,b=(i*27+v)*8;for(let s=0;s<8;s++){ha[s]^=ZA[a+s]^ZA[b+s];hb[s]^=ZB[a+s]^ZB[b+s]}
+  S[i]=v;const t=TOP[v],m=1<<i;own[0]&=~m;own[1]&=~m;if(t>=0)own[t<3?0:1]|=m};
+ // 手 = 出どころ*16+行き先。出どころ 0-8はマス、9-11は手持ちの小中大、12は手持ちの★小
+ const make=(p,m)=>{const f=m>>4,t=m&15;let z;if(f===12){z=0;mark(t)}else if(f>8){z=f-9;H[p*3+z]--}else{z=TOP[S[f]]%3;set(f,S[f]-(p+1)*P3[z]);if(!z&&f===MK)mark(t)}set(t,S[t]+(p+1)*P3[z]);return z};
+ const undo=(p,m,z)=>{const f=m>>4,t=m&15;set(t,S[t]-(p+1)*P3[z]);if(f===12)mark(-1);else if(f>8)H[p*3+z]++;else{set(f,S[f]+(p+1)*P3[z]);if(!z&&t===MK)mark(f)}};
+ const gen=(p,a)=>{let n=0;const ok=(i,z)=>{const t=TOP[S[i]];return t<0||((t<3?0:1)!==p&&t%3<z)};
+  for(let z=2;z>=0;z--)if(H[p*3+z]>0)for(let i=0;i<9;i++)if(ok(i,z))a[n++]=(9+z)*16+i;
+  if(SP===p&&MK<0)for(let i=0;i<9;i++)if(ok(i,0))a[n++]=192+i;
+  for(let f=0;f<9;f++)if(own[p]>>f&1){const z=TOP[S[f]]%3;for(let i=0;i<9;i++)if(i!==f&&ok(i,z))a[n++]=f*16+i}
+  return n};
+ const evalu=p=>{const a=own[p],b=own[1-p];let s=0;
+  for(let k=0;k<8;k++){const x=BITS[a&L[k]],y=BITS[b&L[k]];if(!y)s+=x*x*4;if(!x)s-=y*y*4;
+   if(MK>=0&&L[k]>>MK&1&&TOP[S[MK]]===SP*3){if(SP===p){if(!y)s+=x*x*2}else if(!x)s-=y*y*2}}
+  for(let i=0;i<9;i++){const t=TOP[S[i]];if(t>=0){const v=t%3*3+(i===4?4:0);s+=(t<3?0:1)===p?v:-v}}
+  return s+(H[p*3+2]-H[5-p*3])*8+(H[p*3+1]-H[4-p*3])*3};
+ // 手番pが指した直後の決着(pから見た点)。0は続行
+ const res=p=>WIN[own[1-p]]?(starOn(1-p)?-W:-W1):WIN[own[p]]?(starOn(p)?W:W1):0;
+ function go(p,d,al,be,ply){
+  if((++nodes&1023)===0&&performance.now()>end)throw 0;
+  if(d<=0)return evalu(p);
+  let a=ha[0],b=hb[0];for(let s=1;s<8;s++)if(ha[s]<a||(ha[s]===a&&hb[s]<b)){a=ha[s];b=hb[s]}
+  if(p)a^=0x5bd1e995;const x=a&SZ-1;let best=0,al0=al;
+  // 記録した手は対称形では向きが違うことがあるので、並べ替えの参考にだけ使う
+  if(KA[x]===a&&KB[x]===b){const f=DF[x]&3,dd=DF[x]>>2;let v=VA[x];best=IN[x];const mate=v>MATE?1:v<-MATE?-1:0;if(mate>0)v-=ply;else if(mate<0)v+=ply;
+   if((dd>=d&&(f===0||(f===1&&v>=be)||(f===2&&v<=al)))||(mate>0&&f<2&&v>=be)||(mate<0&&f!==1&&v<=al))return v}
+  const M=buf[ply],n=gen(p,M);if(!n)return 0;
+  // 即勝ちを先に見る
+  let bv=-W-1,bm=0;
+  for(let i=0;i<n;i++){const m=M[i],z=make(p,m),r=res(p);undo(p,m,z);if(r===W||(r>0&&SP!==p))return r-ply-1;
+   if(r){const v=r>0?r-ply-1:r+ply+1;if(v>bv)bv=v;M[i]=-1}}
+  if(bv>=be)return bv;if(bv>al)al=bv;
+  if(d===1){for(let i=0;i<n;i++)if(M[i]>=0){const z=make(p,M[i]),v=-evalu(1-p);undo(p,M[i],z);if(v>bv){bv=v;if(v>=be)return v}}return bv}
+  const sc=i=>M[i]<0?-2:M[i]===best?2e9:hist[p*256+M[i]];
+  for(let i=0;i<n;i++){let j=i;for(let k=i+1,s=sc(i);k<n;k++){const q=sc(k);if(q>s){s=q;j=k}}
+   const m=M[j];M[j]=M[i];M[i]=m;if(m<0)break;
+   const z=make(p,m);let v;
+   try{v=i?-go(1-p,d-1,-al-1,-al,ply+1):-go(1-p,d-1,-be,-al,ply+1);if(i&&v>al&&v<be)v=-go(1-p,d-1,-be,-al,ply+1)}finally{undo(p,m,z)}
+   if(v>bv){bm=m;bv=v}if(v>al)al=v;if(al>=be){if((hist[p*256+m]+=d*d)>1e9)hist.fill(0);break}}
+  KA[x]=a;KB[x]=b;VA[x]=bv>MATE?bv+ply:bv<-MATE?bv-ply:bv;IN[x]=bm;DF[x]=d<<2|(bv>=be?1:bv<=al0?2:0);
+  return bv}
+ return (b,p,cap,ms,avoid=[],star=null,maxD=40,extra=2000)=>{
+  SP=-1;MK=-1;const ck=cap.join()+(star?star.p:'');if(ck!==caps){caps=ck;KA.fill(0);KB.fill(0);DF.fill(0);VA.fill(0)}
+  hist.fill(0);S.fill(0);own[0]=own[1]=0;ha.fill(0);hb.fill(0);for(let i=0;i<6;i++)H[i]=cap[i];
+  b.forEach((a,i)=>{let v=0;for(const c of a){v+=((c/3|0)+1)*P3[c%3];H[c]--}set(i,v)});
+  if(star){SP=star.p;H[SP*3]-=star.at<0?1:0;if(star.at>=0)mark(star.at)}
+  end=performance.now()+ms;nodes=0;const A=new Int32Array(128),n=gen(p,A);
+  let R=[...A.subarray(0,n)].map(m=>({m,v:0,r:Math.random()})).sort((x,y)=>x.r-y.r),out={m:R[0].m,v:0,d:0};
+  try{for(let d=1;d<=maxD;d++){let al=-W-1,bm=R[0].m;
+   for(const e of R){const z=make(p,e.m);try{const r=res(p);
+     if(r)e.v=r>0?r-1:r+1;else if(avoid.includes([...S].join()))e.v=0;
+     else{e.v=al<-W?-go(1-p,d-1,-W-1,W+1,1):-go(1-p,d-1,-al-1,-al,1);if(al>=-W&&e.v>al)e.v=-go(1-p,d-1,-W-1,-al,1)}}finally{undo(p,e.m,z)}
+    if(e.v>al){al=e.v;bm=e.m}}
+   out={m:bm,v:al,d};R.sort((x,y)=>(y.m===bm)-(x.m===bm)||y.v-x.v);const top=al>0?(SP===p?W:W1):(SP===1-p?W:W1);if(Math.abs(al)>=top-d)break;if(Math.abs(al)>MATE&&extra){end=Math.min(end,performance.now()+extra);extra=0}}}catch(e){if(e!==0)throw e}
+  const f=out.m>>4;return{move:f>8?{z:f===12?0:f-9,to:out.m&15,mk:f===12}:{from:f,to:out.m&15},v:out.v,d:out.d,nodes}}}
+
+let wk=null,job=0,brain=null;
+try{wk=new Worker(URL.createObjectURL(new Blob([`const T=(${engine})();onmessage=e=>{const [id,...a]=e.data;postMessage([id,T(...a).move])}`],{type:'text/javascript'})));
+ wk.onmessage=e=>{if(e.data[0]===job&&busy())cpuPlay(e.data[1])};wk.onerror=()=>{wk=null;if(busy())go()}}catch(e){wk=null}
+function strongest(){
+ const cnt={};for(const x of S.past){const q=JSON.parse(x);if(q.turn===0&&(q.mark||{}).at===(S.mark||{}).at){const k=q.b.map(a=>a.reduce((v,c)=>v+(own(c)+1)*3**siz(c),0)).join();cnt[k]=(cnt[k]||0)+1}}
+ const a=[S.b,1,[0,1].flatMap(p=>[0,1,2].map(z=>cap(S.wins[p],z))),...(ui.mode==='c4'?[6000]:[900]),Object.keys(cnt).filter(k=>cnt[k]>1),S.mark,...(ui.mode==='c4'?[40,4000]:[6,300])];
+ if(wk)wk.postMessage([job,...a]);else{brain=brain||engine();cpuPlay(brain(...a).move)}}
+const cpu=()=>ui.mode!=='2',busy=()=>cpu()&&S.turn===1&&!S.over;
+const name=p=>cpu()?(p?'コンピューター':'あなた'):(p?'青':'赤');
+function cup(c,st){const p=own(c),z=siz(c),a=['#e23d2e','#2f73ea'][p],d=['#a92318','#1745a3'][p],l=['#ff8a72','#8bb8ff'][p];
+ const face=[`<circle cx="38" cy="50" r="8" fill="#fff"/><circle cx="62" cy="50" r="8" fill="#fff"/><circle cx="39" cy="51" r="4.5"/><circle cx="61" cy="51" r="4.5"/><circle cx="50" cy="66" r="4"/>`,
+ `<circle cx="37" cy="48" r="7" fill="#fff"/><circle cx="63" cy="48" r="7" fill="#fff"/><circle cx="39" cy="48" r="4"/><circle cx="65" cy="48" r="4"/><path d="M40 63q10 9 20 0" fill="none" stroke="#1d1029" stroke-width="4" stroke-linecap="round"/>`,
+ `<circle cx="37" cy="49" r="7" fill="#fff"/><circle cx="63" cy="49" r="7" fill="#fff"/><circle cx="39" cy="50" r="4"/><circle cx="61" cy="50" r="4"/><path d="M27 36l17 6M73 36l-17 6" stroke="#1d1029" stroke-width="5" stroke-linecap="round"/><path d="M37 62h26q-2 12-13 12t-13-12z"/><path d="M41 62h18v4h-18z" fill="#fff"/>`][z];
+ return `<svg class="z${z}" viewBox="0 0 100 100" fill="#1d1029" aria-hidden="true"><path d="M8 88q42 16 88 0l-6 8q-40 8-76 0z" opacity=".25"/><path d="M24 12q26-10 52 0l14 72q-40 14-80 0z" fill="${a}" stroke="#fff" stroke-width="2.5"/><path d="M66 8.500l10 3.500 14 72q-9 3.500-18 5z" fill="${d}"/><path d="M30 17l-10 58" stroke="${l}" stroke-width="5" stroke-linecap="round"/><path d="M11.500 77q38.500 13 77 0l1.500 9q-40 14-80 0z" fill="${l}"/>${face}${st?'<path d="M50 5l7 14 15 2-11 11 3 15-14-7-14 7 3-15-11-11 15-2z" transform="translate(-2 -12) scale(1.04)" fill="#ffd23f" stroke="#1d1029" stroke-width="3" stroke-linejoin="round"/>':''}</svg>`}
+const star=on=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 7 7 .6-5.400 4.700 1.700 7.200L12 17.600 5.700 21.500l1.700-7.200L2 9.600 9 9z" fill="${on?'#ffd23f':'none'}" stroke="#fff" stroke-width="1.500"/></svg>`;
+
+$('board').innerHTML=[...Array(9)].map((_,i)=>`<button data-i="${i}"></button>`).join('');
+for(const p of [0,1])$('p'+p).innerHTML=`<div class="nm"><span class="who"></span><span class="stars"></span></div><div class="hand">${[0,1,2].map(z=>`<span>${[0,1].map(k=>`<button data-p="${p}" data-z="${z}" data-k="${k}" style="--k:${K[z]}">${cup(p*3+z).replace(/class="z."/,'')}<em style="font-style:normal">${N[z]}</em></button>`).join('')}</span>`).join('')}</div>`;
+
+const starSel=()=>!!sel&&!!S.mark&&S.mark.p===S.turn&&(sel.from===undefined?sel.z===0&&sel.k===0:sel.from===S.mark.at&&siz(top(S.b[sel.from]))===0);
+// ★がある人の小は、枠0が★・枠1がふつう
+const has=(p,z,k)=>{const h=hand(S.b,p,z),m=S.mark;if(z||!m||m.p!==p)return k<h;return k===0?m.at<0:h-(m.at<0?1:0)>0};
+const selPiece=()=>sel===null?-1:sel.from===undefined?S.turn*3+sel.z:top(S.b[sel.from]);
+function draw(){
+ const c=selPiece(),wl=S.over&&S.over.p>=0?(S.over.star&&starLine(S.b,S.mark))||line(S.b,S.over.p):null;
+ [...$('board').children].forEach((e,i)=>{const a=S.b[i],t=top(a),mk=!!S.mark&&S.mark.at===i,k=a.join()+mk,st=mk&&siz(t)===0;
+  if(e.dataset.s!==k){e.dataset.s=k;e.innerHTML=(t<0?'':cup(t,st))+'<span class="in"></span>'}
+  e.lastChild.innerHTML=(ui.peek||S.over)?a.slice(0,-1).map(x=>`<i class="t${own(x)}">${mk&&!siz(x)?'★':N[siz(x)]}</i>`).join(''):'';
+  const mine=!S.over&&!busy()&&t>=0&&own(t)===S.turn;
+  e.className=[c>=0&&sel.from!==i&&can(a,c)?'ok':'',sel&&sel.from===i?'sel':'',wl&&wl.includes(i)?'win':'',S.last===i?'pop':'',mine?'pull':''].join(' ');
+  e.setAttribute('aria-label',`${i/3+1|0}段目 ${i%3+1}列目 `+(t<0?'空き':`${own(t)?'青':'赤'}の${st?'★つきの':''}${N[siz(t)]}`))});
+ for(const p of [0,1]){const s=$('p'+p),w=S.wins[p];s.classList.toggle('on',!S.over&&S.turn===p);
+  s.querySelector('.who').textContent=name(p);
+  const st=s.querySelector('.stars');st.innerHTML=[0,1,2].map(i=>star(i<w)).join('');st.setAttribute('aria-label',w+'勝');
+  s.querySelectorAll('.hand button').forEach(e=>{const z=+e.dataset.z,k=+e.dataset.k,out=k>=cap(w,z),h=has(p,z,k),st=!!S.mark&&S.mark.p===p&&!z&&!k;
+   if(e.dataset.m!==''+st){e.dataset.m=st;e.innerHTML=cup(p*3+z,st).replace(/class="z."/,'')+`<em style="font-style:normal">${st?'★小':N[z]}</em>`}
+   e.disabled=!h||!!S.over||S.turn!==p||busy();
+   e.querySelector('svg').style.cssText=h?'opacity:1;filter:none':'';
+   e.className=(sel&&sel.from===undefined&&S.turn===p&&sel.z===z&&sel.k===k?'sel ':'')+(e.disabled?'':'pull');
+   const t=e.lastChild;t.className=out?'off':'';e.setAttribute('aria-label',`${name(p)}の${st?'★つきの':''}${N[z]}${out?'（お休み）':h?'':'（使用中）'}`)})}
+ const o=S.over;
+ $('msg').textContent=note||(o?(o.p<0?'引き分け！':S.wins[o.p]>=3?`${o.star?'★で一発逆転！ ':''}${name(o.p)}の優勝！`:`${name(o.p)}の勝ち！ 次は「${S.wins[o.p]===1?'中':'大'}」が1個抜ける`):busy()?'コンピューターが考え中…':sel?'緑のマスに置ける':`${name(S.turn)}の番。カップを選ぶ`);
+ $('next').hidden=!o;$('next').textContent=o&&o.p>=0&&S.wins[o.p]>=3?'もう一度遊ぶ':'次の回へ';
+ $('undo').disabled=!!o||busy()||S.past.length<(cpu()?2:1);
+ $('mode').value=ui.mode;$('first').value=ui.first;[0,1].forEach(p=>$('first').options[p].textContent=cpu()?(p?'コンピューター':'あなた'):name(p));$('peek').checked=ui.peek;$('star').checked=ui.star;
+ try{localStorage.setItem(KEY,JSON.stringify({S,ui}))}catch(e){}}
+function play(m){
+ const p=S.turn;S.past.push(JSON.stringify({b:S.b,turn:p,last:S.last,mark:S.mark}));
+ S.mark=markAfter(S.b,p,m,S.mark);put(S.b,p,m);S.last=m.to;sel=null;note='';S.turn=1-p;
+ const r=result(S.b,p),key=S.b.join('|'),at=(S.mark||{}).at;
+ if(r>=0){const star=!!S.mark&&S.mark.p===r&&!!starLine(S.b,S.mark);if(star)S.wins[r]=3;else S.wins[r]++;S.over={p:r,star}}
+ else if(!moves(S.b,S.turn).length||S.past.filter(x=>{const q=JSON.parse(x);return q.turn===S.turn&&q.b.join('|')===key&&(q.mark||{}).at===at}).length>=2)S.over={p:-1};
+ draw();go()}
+function cpuPlay(m){const k=S.mark,mk=!!k&&k.p===1&&k.at<0;
+ if(k&&k.p===1&&ui.mode!=='c1')for(const x of moves(S.b,1)){const y={...x,mk},n=markAfter(S.b,1,y,k);put(S.b,1,y);const ok=result(S.b,1)===1&&starLine(S.b,n);back(S.b,1,y);if(ok)return play(y)}
+ play({...m,mk:m.mk===undefined?mk:m.mk})}
+function go(){clearTimeout(timer);job++;if(busy())timer=setTimeout(()=>ui.mode>='c3'?strongest():cpuPlay(think(S.b,1,+ui.mode[1])),550)}
+function target(i){
+ if(S.over||busy())return;
+ const c=selPiece(),t=top(S.b[i]);note='';
+ if(sel&&sel.from===i)sel=null;
+ else if(c>=0&&can(S.b[i],c))return play(sel.from===undefined?{z:sel.z,to:i,mk:starSel()}:{from:sel.from,to:i});
+ else if(t>=0&&own(t)===S.turn)sel={from:i};
+ else note=c>=0?'もっと大きいカップでないと、かぶせられない':t>=0?'それは相手のカップ':'先にカップを選ぶ';
+ draw()}
+const pick=e=>e.dataset.i!==undefined?{from:+e.dataset.i}:{z:+e.dataset.z,k:+e.dataset.k};
+let drag=null,skip=false;
+document.addEventListener('click',e=>{if(skip){skip=false;return}
+ const b=e.target.closest('#board button,.hand button');if(!b||b.disabled)return;
+ if(b.dataset.i!==undefined)return target(+b.dataset.i);
+ const n=pick(b);note='';sel=sel&&sel.from===undefined&&sel.z===n.z&&sel.k===n.k?null:n;draw()});
+document.addEventListener('pointerdown',e=>{skip=false;const b=e.target.closest('.pull');if(b&&!b.disabled&&e.button===0)drag={b,x:e.clientX,y:e.clientY,on:false}});
+document.addEventListener('pointermove',e=>{if(!drag)return;const g=$('ghost');
+ if(!drag.on){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<9)return;
+  drag.on=true;sel=pick(drag.b);note='';draw();g.innerHTML=cup(selPiece(),starSel());g.style.display='grid'}
+ g.style.left=e.clientX+'px';g.style.top=e.clientY+'px'});
+const stop=e=>{if(!drag)return;const d=drag;drag=null;$('ghost').style.display='none';if(!d.on)return;
+ if(e.type==='pointerup'){skip=true;setTimeout(()=>skip=false,50);
+  const h=document.elementFromPoint(e.clientX,e.clientY),t=h&&h.closest('#board button');
+  if(t&&can(S.b[+t.dataset.i],selPiece())&&sel.from!==+t.dataset.i)return target(+t.dataset.i);
+  if(t&&sel.from!==+t.dataset.i)note='そこには置けない'}
+ sel=null;draw()};
+document.addEventListener('pointerup',stop);document.addEventListener('pointercancel',stop);
+const lead=d=>ui.first==='auto'?d:+ui.first;
+$('next').onclick=()=>{const o=S.over;if(!o)return;const w=S.wins;S=fresh(lead(o.p<0?1-S.first:1-o.p),o.p>=0&&w[o.p]>=3?[0,0]:w);sel=null;note='';draw();go()};
+$('undo').onclick=()=>{let q;do q=JSON.parse(S.past.pop());while(cpu()&&q.turn===1&&S.past.length);Object.assign(S,q);sel=null;note='';draw();go()};
+let sure=0;
+const calm=()=>{clearTimeout(sure);sure=0;$('reset').textContent='最初からやり直す'};
+const restart=()=>{calm();S=fresh(lead(0));sel=null;note='';draw();go()};
+$('reset').onclick=()=>{if(sure||(!S.past.length&&!(S.wins[0]+S.wins[1])))return restart();$('reset').textContent='勝ち数も消す？ もう一度押す';sure=setTimeout(calm,3000)};
+$('mode').onchange=e=>{const kind=cpu();ui.mode=e.target.value;if(kind!==cpu())restart();else{draw();go()}};
+// まだ人が指していなければ、その回を設定どおりに仕切り直す
+const reround=late=>{if(!S.over&&!S.past.some(x=>!cpu()||JSON.parse(x).turn===0)){S=fresh(lead(S.first),S.wins);sel=null}else if(!S.over)note=late;draw();go()};
+$('first').onchange=e=>{ui.first=e.target.value;note='';
+ reround('先攻の変更は次の回から')};
+$('star').onchange=e=>{ui.star=e.target.checked;note='';reround(S.wins[0]!==S.wins[1]?'★ルールの変更は次の回から':'')};;
+$('peek').onchange=e=>{ui.peek=e.target.checked;draw()};
+const start=d=>{let v=d&&d.S?d:null;if(!v)try{v=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+ S=v&&v.S?v.S:fresh();if(v&&v.ui)ui={...ui,...v.ui};draw();go()};
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>({S,ui}));
+hot&&hot.ready?hot.ready(start):start(hot&&hot.data);
+}</script></body></html>
