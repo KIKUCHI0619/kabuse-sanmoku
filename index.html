@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><title>かぶせ三目並べ</title>
-<meta name="claude:search" content="かぶせ三目並べ。大中小のカップを相手のカップにかぶせながら3つ並べる対戦ボードゲーム。2人対戦とコンピューター対戦（最強あり）、先攻後攻の選択があり、勝つと使えるカップが減るハンデつきで先に3勝した方が優勝。負けている側が★つきの小で勝つと即優勝になる逆転ルールをオンオフできる。黄色い背景に赤と青の顔つきカップ。Gobblet風の三目並べ、マルバツゲーム、tic-tac-toe。">
+<html lang="ja"><head><meta charset="utf-8"><title>はにわ戦争WEB版</title>
+<meta name="claude:search" content="はにわ戦争WEB版。大中小のはにわを相手のはにわにかぶせながら3つ並べる対戦ボードゲーム。2人対戦とコンピューター対戦（最強あり）、先攻後攻の選択があり、勝つと使えるはにわが減るハンデつきで先に3勝した方が優勝。負けている側が★つきの小で勝つと即優勝になる逆転ルールをオンオフできる。黄色い背景に赤と青の踊る人・女の人・武人のはにわ。かぶせ三目並べ、Gobblet風の三目並べ、マルバツゲーム、tic-tac-toe。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@500;700&display=swap">
 <style>
@@ -59,14 +59,14 @@ section{display:flex;flex-direction:column}
 @media(max-width:659px){.hand span{display:flex;align-items:end;gap:2px}}
 @media(prefers-reduced-motion:reduce){.pop svg{animation:none}}
 </style></head><body><main>
-<header><h1>かぶせ三目並べ</h1><select id="mode" aria-label="対戦相手"><option value="2">2人で対戦</option><option value="c1">コンピューター よわい</option><option value="c2">コンピューター ふつう</option><option value="c3">コンピューター つよい</option><option value="c4">コンピューター 最強</option></select></header>
+<header><h1>はにわ戦争WEB版</h1><select id="mode" aria-label="対戦相手"><option value="2">2人で対戦</option><option value="c1">コンピューター よわい</option><option value="c2">コンピューター ふつう</option><option value="c3">コンピューター つよい</option><option value="c4">コンピューター 最強</option></select></header>
 <p id="msg" role="status"></p>
 <div id="game"><section id="p0" class="t0"></section><div id="board"></div><section id="p1" class="t1"></section></div>
 <div class="acts"><label for="first">先攻<select id="first"><option value="0"></option><option value="1"></option><option value="auto">負けた人</option></select></label><button class="b go" id="next" hidden></button><button class="b" id="undo">1手もどす</button><button class="b" id="reset">最初からやり直す</button><label><input type="checkbox" id="star">★逆転ルール</label><label><input type="checkbox" id="peek">かぶせた中身を表示</label></div>
 <div class="rules"><h2>ルール</h2><ul>
-<li>1人6個（小2・中2・大2）。自分のカップを縦・横・斜めに3つ並べたら勝ち。</li>
-<li>空きマスに置くか、<b>相手の自分より小さいカップ</b>にかぶせる。自分のカップにはかぶせられない。</li>
-<li>置いたカップは、手持ちから出す代わりに動かせる。<b>かぶせられていたカップはそのマスに残り、また姿を見せる</b>。</li>
+<li>1人6個（小2・中2・大2）。自分のはにわを縦・横・斜めに3つ並べたら勝ち。</li>
+<li>空きマスに置くか、<b>相手の自分より小さいはにわ</b>にかぶせる。自分のはにわにはかぶせられない。</li>
+<li>置いたはにわは、手持ちから出す代わりに動かせる。<b>かぶせられていたはにわはそのマスに残り、また姿を見せる</b>。</li>
 <li>動かしたせいで相手の3つが並んでしまったら、相手の勝ち。</li>
 <li>1勝した人は次から<b>中が1個抜ける</b>。2勝したら<b>大が1個抜けて、中は戻る</b>。先に3勝で優勝。</li>
 <li><b>★逆転ルール</b>（オンオフできる）：勝ち数で負けている人は、小2個のうち1個が★つきになる。<b>★が見えている状態で3つの列に入って勝つと、その時点で優勝</b>。勝ち数が同じときは★なし。</li>
@@ -204,11 +204,16 @@ function strongest(){
  if(wk)wk.postMessage([job,...a]);else{brain=brain||engine();cpuPlay(brain(...a).move)}}
 const cpu=()=>ui.mode!=='2',busy=()=>cpu()&&S.turn===1&&!S.over;
 const name=p=>cpu()?(p?'コンピューター':'あなた'):(p?'青':'赤');
-function cup(c,st){const p=own(c),z=siz(c),a=['#e23d2e','#2f73ea'][p],d=['#a92318','#1745a3'][p],l=['#ff8a72','#8bb8ff'][p];
- const face=[`<circle cx="38" cy="50" r="8" fill="#fff"/><circle cx="62" cy="50" r="8" fill="#fff"/><circle cx="39" cy="51" r="4.5"/><circle cx="61" cy="51" r="4.5"/><circle cx="50" cy="66" r="4"/>`,
- `<circle cx="37" cy="48" r="7" fill="#fff"/><circle cx="63" cy="48" r="7" fill="#fff"/><circle cx="39" cy="48" r="4"/><circle cx="65" cy="48" r="4"/><path d="M40 63q10 9 20 0" fill="none" stroke="#1d1029" stroke-width="4" stroke-linecap="round"/>`,
- `<circle cx="37" cy="49" r="7" fill="#fff"/><circle cx="63" cy="49" r="7" fill="#fff"/><circle cx="39" cy="50" r="4"/><circle cx="61" cy="50" r="4"/><path d="M27 36l17 6M73 36l-17 6" stroke="#1d1029" stroke-width="5" stroke-linecap="round"/><path d="M37 62h26q-2 12-13 12t-13-12z"/><path d="M41 62h18v4h-18z" fill="#fff"/>`][z];
- return `<svg class="z${z}" viewBox="0 0 100 100" fill="#1d1029" aria-hidden="true"><path d="M8 88q42 16 88 0l-6 8q-40 8-76 0z" opacity=".25"/><path d="M24 12q26-10 52 0l14 72q-40 14-80 0z" fill="${a}" stroke="#fff" stroke-width="2.5"/><path d="M66 8.500l10 3.500 14 72q-9 3.500-18 5z" fill="${d}"/><path d="M30 17l-10 58" stroke="${l}" stroke-width="5" stroke-linecap="round"/><path d="M11.500 77q38.500 13 77 0l1.500 9q-40 14-80 0z" fill="${l}"/>${face}${st?'<path d="M50 5l7 14 15 2-11 11 3 15-14-7-14 7 3-15-11-11 15-2z" transform="translate(-2 -12) scale(1.04)" fill="#ffd23f" stroke="#1d1029" stroke-width="3" stroke-linejoin="round"/>':''}</svg>`}
+// はにわの絵。小=踊る人 中=女の人(板のような髪・首飾り) 大=武人(かぶと・よろい・刀)
+function cup(c,st){const p=own(c),z=siz(c),a=['#e0663c','#4a86e0'][p],d=['#a83c1c','#2452a6'][p],l=['#ffb088','#a9ccff'][p],k='#2a1420';
+ const limb=(path,w)=>`<path d="${path}" stroke="#fff" stroke-width="${w+5}"/><path d="${path}" stroke="${a}" stroke-width="${w}"/>`;
+ const shape=path=>`<path d="${path}" fill="${a}" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>`;
+ const hole=(x,y,rx,ry)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${k}"/>`;
+ const art=[
+  `<g fill="none" stroke-linecap="round">${limb('M37 60Q14 58 17 30',11)}${limb('M63 60Q87 62 82 84',11)}</g>${shape('M31 95L34 34Q34 7 50 7T66 34L69 95Q50 101 31 95z')}<path d="M57 9Q66 14 65 34L68 95Q63 97 57 97z" fill="${d}"/><path d="M40 20Q38 26 38 50" stroke="${l}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M33 76q17 6 34 0" stroke="${l}" stroke-width="6" fill="none"/>${hole(43,34,5,6.5)}${hole(59,34,5,6.5)}${hole(51,50,5.5,6.5)}`,
+  `${shape('M27 95L33 58Q35 52 36 48L64 48Q65 52 67 58L73 95Q50 102 27 95z')}<path d="M58 48h6q1 4 3 10l6 37q-6 2-12 3z" fill="${d}"/>${shape('M32 20Q50 12 68 20L66 42Q62 54 50 54T34 42z')}<path d="M61 18l7 2-2 22q-2 7-7 10z" fill="${d}"/>${shape('M22 8Q50 0 78 8L75 21Q50 13 25 21z')}<path d="M27 12Q50 5 73 12" stroke="${l}" stroke-width="3.500" fill="none"/>${hole(42,31,5,4)}${hole(58,31,5,4)}${hole(50,43,5,3)}<g fill="${l}"><circle cx="36" cy="58" r="3.500"/><circle cx="43" cy="62" r="3.500"/><circle cx="50" cy="63.500" r="4"/><circle cx="57" cy="62" r="3.500"/><circle cx="64" cy="58" r="3.500"/></g><g fill="none" stroke-linecap="round">${limb('M31 66Q25 80 42 79',8)}${limb('M69 66Q75 80 58 79',8)}</g><path d="M29 90q21 6 42 0" stroke="${l}" stroke-width="4" fill="none"/>`,
+  `${shape('M12 95L20 74Q50 66 80 74L88 95Q50 104 12 95z')}${shape('M24 78L22 52Q50 42 78 52L76 78Q50 84 24 78z')}<path d="M64 47l14 5-2 26q-6 2-12 3zM66 81l13-5 8 19q-8 3-17 4z" fill="${d}"/><path d="M24 62q26 7 52 0M24 71q26 7 52 0M17 86q33 9 66 0" stroke="${l}" stroke-width="3" fill="none"/><path d="M41 53v27M59 53v27" stroke="${d}" stroke-width="2.500"/><g fill="none" stroke-linecap="round">${limb('M21 56Q6 72 24 78',10)}${limb('M79 56Q94 72 74 76',10)}</g><path d="M62 74l27 15" stroke="#fff" stroke-width="10" stroke-linecap="round"/><path d="M62 74l27 15" stroke="${k}" stroke-width="5.500" stroke-linecap="round"/>${shape('M31 24h38l5 26-12 4H38l-12-4z')}<path d="M37 27h26v17Q61 53 50 53T37 44z" fill="${l}"/>${shape('M27 27Q27 3 50 3T73 27Q50 19 27 27z')}<path d="M58 4q15 4 15 23-6-2-12-3z" fill="${d}"/><path d="M50 4v17" stroke="${l}" stroke-width="4"/><path d="M39 30l9 3M61 30l-9 3" stroke="${k}" stroke-width="3" stroke-linecap="round"/>${hole(43.500,37,3.800,3.500)}${hole(56.500,37,3.800,3.500)}${hole(50,46.500,5,2.600)}`][z];
+ return `<svg class="z${z}" viewBox="0 0 100 100" overflow="visible" aria-hidden="true"><ellipse cx="52" cy="96" rx="${[30,34,46][z]}" ry="5" fill="${k}" opacity=".28"/>${art}${st?'<path d="M50 5l7 14 15 2-11 11 3 15-14-7-14 7 3-15-11-11 15-2z" transform="translate(5 -18) scale(.9)" fill="#ffd23f" stroke="#2a1420" stroke-width="3.5" stroke-linejoin="round"/>':''}</svg>`}
 const star=on=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 7 7 .6-5.400 4.700 1.700 7.200L12 17.600 5.700 21.500l1.700-7.200L2 9.600 9 9z" fill="${on?'#ffd23f':'none'}" stroke="#fff" stroke-width="1.500"/></svg>`;
 
 $('board').innerHTML=[...Array(9)].map((_,i)=>`<button data-i="${i}"></button>`).join('');
@@ -236,7 +241,7 @@ function draw(){
    e.className=(sel&&sel.from===undefined&&S.turn===p&&sel.z===z&&sel.k===k?'sel ':'')+(e.disabled?'':'pull');
    const t=e.lastChild;t.className=out?'off':'';e.setAttribute('aria-label',`${name(p)}の${st?'★つきの':''}${N[z]}${out?'（お休み）':h?'':'（使用中）'}`)})}
  const o=S.over;
- $('msg').textContent=note||(o?(o.p<0?'引き分け！':S.wins[o.p]>=3?`${o.star?'★で一発逆転！ ':''}${name(o.p)}の優勝！`:`${name(o.p)}の勝ち！ 次は「${S.wins[o.p]===1?'中':'大'}」が1個抜ける`):busy()?'コンピューターが考え中…':sel?'緑のマスに置ける':`${name(S.turn)}の番。カップを選ぶ`);
+ $('msg').textContent=note||(o?(o.p<0?'引き分け！':S.wins[o.p]>=3?`${o.star?'★で一発逆転！ ':''}${name(o.p)}の優勝！`:`${name(o.p)}の勝ち！ 次は「${S.wins[o.p]===1?'中':'大'}」が1個抜ける`):busy()?'コンピューターが考え中…':sel?'緑のマスに置ける':`${name(S.turn)}の番。はにわを選ぶ`);
  $('next').hidden=!o;$('next').textContent=o&&o.p>=0&&S.wins[o.p]>=3?'もう一度遊ぶ':'次の回へ';
  $('undo').disabled=!!o||busy()||S.past.length<(cpu()?2:1);
  $('mode').value=ui.mode;$('first').value=ui.first;[0,1].forEach(p=>$('first').options[p].textContent=cpu()?(p?'コンピューター':'あなた'):name(p));$('peek').checked=ui.peek;$('star').checked=ui.star;
@@ -258,7 +263,7 @@ function target(i){
  if(sel&&sel.from===i)sel=null;
  else if(c>=0&&can(S.b[i],c))return play(sel.from===undefined?{z:sel.z,to:i,mk:starSel()}:{from:sel.from,to:i});
  else if(t>=0&&own(t)===S.turn)sel={from:i};
- else note=c>=0?'もっと大きいカップでないと、かぶせられない':t>=0?'それは相手のカップ':'先にカップを選ぶ';
+ else note=c>=0?'もっと大きいはにわでないと、かぶせられない':t>=0?'それは相手のはにわ':'先にはにわを選ぶ';
  draw()}
 const pick=e=>e.dataset.i!==undefined?{from:+e.dataset.i}:{z:+e.dataset.z,k:+e.dataset.k};
 let drag=null,skip=false;
