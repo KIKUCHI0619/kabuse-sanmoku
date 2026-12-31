@@ -1,5 +1,5 @@
-// 最強CPUの検証。CPUの手に対して相手の合法手を全部試し、CPUが必ず勝つかを調べる。
-// 使い方: node tools/verify.js 先手の勝ち数 後手の勝ち数 CPUの手番(0=先手 1=後手) [勝ち発見後に★勝ちを探すミリ秒]
+// Lv.5・Lv.6の検証。CPUの手に対して相手の合法手を全部試し、CPUが必ず勝つかを調べる。
+// 使い方: node tools/verify.js 先手の勝ち数 後手の勝ち数 CPUの手番(0=先手 1=後手) [勝ち発見後に★勝ちを探すミリ秒] [6=Lv.6]
 // 例: node tools/verify.js 0 1 0 20000
 // ルール判定は index.html のエンジンとは別に書いてある。
 const fs = require('fs'), path = require('path');
@@ -7,7 +7,7 @@ const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
 const src = html.slice(html.indexOf('function engine(){'), html.indexOf('\nlet wk=null'));
 const think = new Function(src + ';return engine()')();
 
-const [wa = 0, wb = 0, cpu = 0, extra = 20000] = process.argv.slice(2).map(Number);
+const [wa = 0, wb = 0, cpu = 0, extra = 20000, level = 5] = process.argv.slice(2).map(Number);
 const caps = w => w === 1 ? [2, 1, 2] : w === 2 ? [2, 2, 1] : [2, 2, 2];
 const cap = [...caps(wa), ...caps(wb)], LIMIT = 100000;
 const LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
@@ -44,6 +44,10 @@ const canon = (b, k) => { const s = b.map((a, i) => a.join('') + (k && k.at === 
 // 2=★勝ち確定 1=勝ち確定 0=勝ちが読めていない
 const rank = v => v > 19000 ? 2 : v > 9000 ? 1 : 0;
 
+// Lv.6は index.html の plan をそのまま使い、★勝ちだけを合格とする(ほかの勝ち負けの価値が通常と違うため)
+const planSrc = html.slice(html.indexOf('const plan='), html.indexOf('\nfunction strongest'));
+const me = cpu ? wb : wa, you = cpu ? wa : wb;
+const pay = level === 6 ? new Function('ui', planSrc + ';return plan')({ star: true })(me, you) : [];
 const seen = new Set(), queue = [], count = { starWins: 0, wins: 0, failures: 0 }, t0 = Date.now();
 let first = null;
 const add = (b, k, need) => { const key = canon(b, k); if (!seen.has(key)) { seen.add(key); queue.push([b, k, need]); } };
@@ -52,14 +56,14 @@ const replies = (b, k, need) => {
   for (const m of moves(b, 1 - cpu, k)) { const [n, kk] = apply(b, 1 - cpu, m, k), r = result(n, 1 - cpu); if (r >= 0) settle(n, kk, r); else add(n, kk, need); }
 };
 const empty = Array.from({ length: 9 }, () => []), mark = wa === wb ? null : { p: wa < wb ? 0 : 1, at: -1 };
-if (cpu === 0) add(empty, mark, 1); else replies(empty, mark, 1);
+if (cpu === 0) add(empty, mark, level === 6 ? 2 : 1); else replies(empty, mark, level === 6 ? 2 : 1);
 while (queue.length && Date.now() - t0 < LIMIT) {
-  const [b, k, need] = queue.pop(), o = think(b, cpu, cap, 60000, [], k, 40, extra), g = rank(o.v);
+  const [b, k, need] = queue.pop(), o = think(b, cpu, cap, 60000, [], k, 40, extra, ...pay), g = rank(o.v);
   first = first === null ? g : first;
   const m = moves(b, cpu, k).find(m => m.z === o.move.z && m.from === o.move.from && m.to === o.move.to && !!m.mk === !!o.move.mk);
   if (g < need || !m) { count.failures++; continue; }
   const [n, kk] = apply(b, cpu, m, k), r = result(n, cpu);
   if (r >= 0) settle(n, kk, r); else replies(n, kk, g);
 }
-console.log({ 先手の勝ち数: wa, 後手の勝ち数: wb, CPU: cpu ? '後手' : '先手', 最初の読み: ['未確定', '勝ち確定', '★勝ち確定'][first], 局面数: seen.size, 未調査: queue.length, ...count, 秒: (Date.now() - t0) / 1000 });
+console.log({ 先手の勝ち数: wa, 後手の勝ち数: wb, Lv: level, CPU: cpu ? '後手' : '先手', 最初の読み: ['未確定', '勝ち確定', '★勝ち確定'][first], 局面数: seen.size, 未調査: queue.length, ...count, 秒: (Date.now() - t0) / 1000 });
 process.exitCode = count.failures || queue.length ? 1 : 0;
