@@ -1,4 +1,4 @@
-// Lv.6 の手順(book/lv6.bin)の検査。0対0から相手の全応手をたどり、CPUが先に1勝して不利になる局面が無いことを確かめる。
+// Lv.99 の手順(book/lv6.bin)の検査。0対0から相手の全応手をたどり、CPUが先に1勝して不利になる局面が無いことを確かめる。
 // 手順に無い局面は「9手以内に決着」のはずなので、抜き取りで探索に解かせる。 node tools/verify-book.js [抜き取り数]
 const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), cut = (a, b) => html.slice(html.indexOf(a), html.indexOf(b));

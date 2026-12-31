@@ -1,5 +1,5 @@
-// Lv.5・Lv.6の検証。CPUの手に対して相手の合法手を全部試し、CPUが必ず勝つかを調べる。
-// 使い方: node tools/verify.js 先手の勝ち数 後手の勝ち数 CPUの手番(0=先手 1=後手) [勝ち発見後に★勝ちを探すミリ秒] [6=Lv.6]
+// Lv.5・Lv.99の検証。CPUの手に対して相手の合法手を全部試し、CPUが必ず勝つかを調べる。
+// 使い方: node tools/verify.js 先手の勝ち数 後手の勝ち数 CPUの手番(0=先手 1=後手) [勝ち発見後に★勝ちを探すミリ秒] [6=Lv.99]
 // 例: node tools/verify.js 0 1 0 20000
 // ルール判定は index.html のエンジンとは別に書いてある。
 const fs = require('fs'), path = require('path');
@@ -44,11 +44,11 @@ const canon = (b, k) => { const s = b.map((a, i) => a.join('') + (k && k.at === 
 // 2=★勝ち確定 1=勝ち確定 0=勝ちが読めていない
 const rank = v => v > 19000 ? 2 : v > 9000 ? 1 : 0;
 
-// Lv.6は index.html の plan をそのまま使い、★勝ちだけを合格とする(ほかの勝ち負けの価値が通常と違うため)
+// Lv.99は index.html の plan をそのまま使い、★勝ちだけを合格とする(ほかの勝ち負けの価値が通常と違うため)
 const planSrc = html.slice(html.indexOf('const plan='), html.indexOf('\nfunction strongest'));
 const me = cpu ? wb : wa, you = cpu ? wa : wb;
 const pay = level === 6 ? new Function('ui', planSrc + ';return plan')({ star: true })(me, you) : [];
-// 0勝1敗のLv.6は、★勝ちのほか「普通に負けて0勝2敗になる」のも優勝確定なので合格とする
+// 0勝1敗のLv.99は、★勝ちのほか「普通に負けて0勝2敗になる」のも優勝確定なので合格とする
 const lossOk = level === 6 && me === 0 && you === 1, target = level === 6 && !lossOk ? 2 : 1;
 const seen = new Set(), queue = [], count = { starWins: 0, wins: 0, failures: 0 }, t0 = Date.now();
 let first = null;
