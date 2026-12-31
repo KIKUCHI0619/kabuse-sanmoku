@@ -1,0 +1,22 @@
+{
+  "id": "/kabuse-sanmoku/",
+  "name": "はにわ戦争WEB版",
+  "short_name": "はにわ戦争",
+  "description": "大中小のはにわをかぶせながら3つ並べる対戦ゲーム。コンピューター対戦、2人対戦、オンライン対戦。",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffc72e",
+  "theme_color": "#ffc72e",
+  "categories": ["games"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "store/phone-1.png", "sizes": "1080x2160", "type": "image/png", "form_factor": "narrow" },
+    { "src": "store/phone-2.png", "sizes": "1080x2160", "type": "image/png", "form_factor": "narrow" }
+  ]
+}
