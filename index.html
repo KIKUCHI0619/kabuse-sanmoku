@@ -82,7 +82,7 @@ section{display:flex;flex-direction:column}
 <li>1勝した人は次から<b>中が1個抜ける</b>。2勝したら<b>大が1個抜けて、中は戻る</b>。先に3勝で優勝。</li>
 <li><b>★逆転ルール</b>（オンオフできる）：勝ち数で負けている人は、小2個のうち1個が★つきになる。<b>★が見えている状態で3つの列に入って勝つと、その時点で優勝</b>。勝ち数が同じときは★なし。</li>
 <li>先攻は「負けた人」「赤」「青」から選べる（最初の回の「負けた人」は赤が先攻）。同じ盤面が3回出たら引き分け。</li>
-<li><b>コンピューター</b>はLv.1からLv.6まで。Lv.6は1回ごとの勝ちより優勝を優先し、★で逆転するために途中の回をわざと落とすことがある。</li>
+<li><b>コンピューター</b>はLv.1からLv.6まで。Lv.6は1回ごとの勝ちより優勝を優先し、★で逆転するために途中の回をわざと落とすことがある。<b>0対0からの全局面を計算し終えているので、★ルールがオンなら、どう打っても優勝はできない</b>（引き分けを続けることはできる）。</li>
 <li><b>オンライン対戦</b>：部屋を作った人が赤、入った人が青。先攻と★ルールは部屋を作った人が決める。オンラインでは「1手もどす」は使えない。</li></ul><p><a href="privacy.html" style="color:inherit">プライバシーポリシー</a></p></div>
 </main><div id="ghost"></div>
 <script>{
@@ -222,7 +222,27 @@ const plan=(me,you)=>{const W=20000,X=10000;
  if(me===2)return[[W,W,you===2?-W:-X,-W],1];
  if(you===2)return[[W,X,-W,-W],1];
  return[[W,-X,X,-W],me<you?1:-1]};
+// 0対0・★ありは全局面を解析済み(tools/solve.cpp)。book/lv6.bin は、相手がどう指しても不利にならない手の一覧。
+// 局面は「盤を番号にしたもの」(8つの対称形で最小の番号)で引く。CPUを赤側に置き換えて調べる
+function makeBook(buf){
+ const u=new Uint8Array(buf),n0=u.length,K=[],V=[];let p=0,k=0;while(p<n0){let d=0,m=1,x;do{x=u[p++];d+=(x&127)*m;m*=128}while(x>127);k+=d;K.push(k);V.push(u[p++])}
+ const keys=Uint32Array.from(K),vals=Uint8Array.from(V),st=[],no=[];
+ for(let x=0;x<27;x++){const o=[x%3,(x/3|0)%3,x/9|0],f=o.filter(v=>v);if(f.every((v,i)=>!i||v!==f[i-1])){no[x]=st.length;st.push(o)}}
+ const nx=[],off=[];for(let c=0;c<729;c++)nx.push(st.map(o=>{let q=c,r=c;for(let z=0;z<3;z++)if(o[z]){const w=3**((o[z]-1)*3+z);if((q/w|0)%3>1)return-1;r+=w;q+=w}return r}));
+ let cnt=Array(729).fill(1);for(let i=8;i>=0;i--){const now=[];off[i]=nx.map((row,c)=>{let x=0;const a=row.map(t=>{const v=x;if(t>=0)x+=cnt[t];return v});now[c]=x;return a});cnt=now}
+ const sy=[];for(let f=0;f<2;f++){let a=[0,1,2,3,4,5,6,7,8].map(i=>f?(i/3|0)*3+2-i%3:i);for(let r=0;r<4;r++){sy.push(a);a=[0,1,2,3,4,5,6,7,8].map(i=>{const t=a[i];return t%3*3+2-(t/3|0)})}}
+ const find=codes=>{let id=Infinity,g=0;for(let s=0;s<8;s++){let c=0,x=0;for(let i=0;i<9;i++){const t=no[codes[sy[s][i]]];x+=off[i][c][t];c=nx[c][t]}if(x<id){id=x;g=s}}
+  let lo=0,hi=keys.length;while(lo<hi){const m=lo+hi>>1;keys[m]<id?lo=m+1:hi=m}
+  if(keys[lo]!==id)return{id,m:null};const v=vals[lo],to=sy[g][v%9];return{id,m:v<36?{z:v/9|0,to}:{from:sy[g][(v-36)/9|0],to}}};
+ return{size:keys.length,find}}
+let book=null,bookWait=null;
+const getBook=()=>bookWait=bookWait||fetch('book/lv6.bin').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{book=makeBook(b)}).catch(()=>{bookWait=null});
 function strongest(){
+ if(ui.mode==='c6'&&ui.star&&!S.wins[0]&&!S.wins[1]){
+  if(!book){const j=job;let done=false;const next=()=>{if(!done&&j===job&&busy()){done=true;book?strongest():search()}};getBook().then(next);setTimeout(next,8000);return}
+  const m=book.find(S.b.map(a=>a.reduce((v,c)=>v+(2-own(c))*3**siz(c),0))).m;if(m)return play(m)}
+ search()}
+function search(){
  const empty=!S.b.flat().length;
  // 負けている側の先手は、真ん中に大を置けば★勝ちまで読み切ってある
  if(ui.mode==='c6'&&empty&&S.mark&&S.mark.p===1)return play({z:2,to:4});
@@ -330,7 +350,7 @@ const load=()=>{let v=null;try{v=JSON.parse(localStorage.getItem(KEY))}catch(e){
 $('mode').onchange=e=>{const m=e.target.value,was=online();calm();
  if(m==='on'){if(!was){ui.mode='on';lobby('部屋を作るか、相手からもらったコードで入る。');restart()}return}
  if(was){quit();const v=load();if(v&&v.S){S=v.S;ui={...ui,...v.ui}}else{ui.mode='2';S=fresh()}sel=null;note=''}
- const kind=cpu();ui.mode=m;if(kind!==cpu())restart();else{draw();go()}};
+ const kind=cpu();ui.mode=m;if(m==='c6')getBook();if(kind!==cpu())restart();else{draw();go()}};
 
 // ---- オンライン対戦 (PeerJS / WebRTC)。盤面は部屋を作った側(赤)が管理し、変わるたびに全体を送る ----
 const PRE='haniwa-war-',ROOM='haniwaRoom',ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789';

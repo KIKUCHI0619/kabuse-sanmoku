@@ -48,15 +48,17 @@ const rank = v => v > 19000 ? 2 : v > 9000 ? 1 : 0;
 const planSrc = html.slice(html.indexOf('const plan='), html.indexOf('\nfunction strongest'));
 const me = cpu ? wb : wa, you = cpu ? wa : wb;
 const pay = level === 6 ? new Function('ui', planSrc + ';return plan')({ star: true })(me, you) : [];
+// 0勝1敗のLv.6は、★勝ちのほか「普通に負けて0勝2敗になる」のも優勝確定なので合格とする
+const lossOk = level === 6 && me === 0 && you === 1, target = level === 6 && !lossOk ? 2 : 1;
 const seen = new Set(), queue = [], count = { starWins: 0, wins: 0, failures: 0 }, t0 = Date.now();
 let first = null;
 const add = (b, k, need) => { const key = canon(b, k); if (!seen.has(key)) { seen.add(key); queue.push([b, k, need]); } };
-const settle = (b, k, r) => { if (r !== cpu) count.failures++; else if (starWin(b, k) && k.p === cpu) count.starWins++; else count.wins++; };
+const settle = (b, k, r) => { if (r !== cpu) lossOk ? count.wins++ : count.failures++; else if (lossOk && !(starWin(b, k) && k.p === cpu)) count.failures++; else if (starWin(b, k) && k.p === cpu) count.starWins++; else count.wins++; };
 const replies = (b, k, need) => {
   for (const m of moves(b, 1 - cpu, k)) { const [n, kk] = apply(b, 1 - cpu, m, k), r = result(n, 1 - cpu); if (r >= 0) settle(n, kk, r); else add(n, kk, need); }
 };
 const empty = Array.from({ length: 9 }, () => []), mark = wa === wb ? null : { p: wa < wb ? 0 : 1, at: -1 };
-if (cpu === 0) add(empty, mark, level === 6 ? 2 : 1); else replies(empty, mark, level === 6 ? 2 : 1);
+if (cpu === 0) add(empty, mark, target); else replies(empty, mark, target);
 while (queue.length && Date.now() - t0 < LIMIT) {
   const [b, k, need] = queue.pop(), o = think(b, cpu, cap, 60000, [], k, 40, extra, ...pay), g = rank(o.v);
   first = first === null ? g : first;
