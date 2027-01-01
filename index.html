@@ -58,7 +58,18 @@ section{display:flex;flex-direction:column}
 .hand button{--h:calc(var(--c)*.6)}
 }
 @media(max-width:659px){.hand span{display:flex;align-items:end;gap:2px}}
+@media(min-width:660px){.five{--c:min(7.6vw,11vh,74px)}.five .hand button{--h:min(11vw,12vh,96px)}}
 @media(prefers-reduced-motion:reduce){.pop svg{animation:none}}
+.sel2{display:flex;gap:8px;max-width:100%}.sel2 select{min-width:0;flex:0 1 auto;text-overflow:ellipsis}@media(max-width:659px){.sel2 select{padding-left:10px;padding-right:4px;font-size:14px}.sel2 #mode{flex:none}}[hidden]{display:none!important}
+#god{border:4px solid var(--ink);border-radius:24px;background:#fff6dc;color:var(--ink);max-width:min(92vw,460px);padding:24px;text-align:center}
+#god::backdrop{background:#2b1a3dcc}#god p{font-weight:700;font-size:20px;line-height:1.7;margin:0 0 8px}#god p span{display:inline-block}#god svg{width:130px;margin:0 auto 8px}
+.five{--c:min((100vw - 76px)/7,7.2vh,64px)}
+.five #board{grid-template-columns:repeat(7,var(--c));gap:4px;padding:10px}
+.five #board button{border-radius:8px}
+.five #board .ok{box-shadow:inset 0 0 0 3px #12976a}.five #board .win{box-shadow:0 0 0 3px #fff}
+.five #board .z0{width:60%}.five #board .z1{width:80%}.five #board .z2{width:100%}
+.five .in{left:2px;top:2px;gap:2px}.five .in i{width:9px;height:9px;font-size:0;border:1px solid #fff}
+.five .hand button{--h:min(18vw,11vh,84px)}.five .hand{justify-content:space-around}
 #net{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:10px 12px;margin-top:10px}
 #lobby,#room,#join{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #net [hidden],#net[hidden]{display:none}
@@ -68,7 +79,7 @@ section{display:flex;flex-direction:column}
 #game.flip #p0{order:0}#game.flip #p1{order:2}
 @media(min-width:660px){#game.flip #p1{order:0}#game.flip #p0{order:2}}
 </style></head><body><main>
-<header><h1>はにわ戦争WEB版</h1><select id="mode" aria-label="対戦相手"><option value="2">2人で対戦</option><option value="c1">コンピューター Lv.1</option><option value="c2">コンピューター Lv.2</option><option value="c3">コンピューター Lv.3</option><option value="c35">コンピューター Lv.4</option><option value="c4">コンピューター Lv.5</option><option value="cL6">コンピューター Lv.6</option><option value="cL7">コンピューター Lv.7</option><option value="cL8">コンピューター Lv.8</option><option value="cL9">コンピューター Lv.9</option><option value="cL10">コンピューター Lv.10</option><option value="c6">コンピューター Lv.99</option><option value="on">オンライン対戦</option></select></header>
+<header><h1>はにわ戦争WEB版</h1><span class="sel2"><select id="kind" aria-label="ゲームの種類" hidden><option value="3">三目</option><option value="5">カオスモード</option></select><select id="mode" aria-label="対戦相手"></select></span></header>
 <div id="net" hidden><div id="lobby"><button class="b go" id="make">部屋を作る</button><form id="join"><input id="code" aria-label="部屋コード" placeholder="部屋コード" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="b">入る</button></form></div>
 <div id="room" hidden><b id="rc"></b><button class="b go" id="invite">招待リンクを送る</button><button class="b" id="leave">部屋を出る</button></div><p id="ns" role="status"></p></div>
 <p id="msg" role="status"></p>
@@ -81,27 +92,33 @@ section{display:flex;flex-direction:column}
 <li>動かしたせいで相手の3つが並んでしまったら、相手の勝ち。</li>
 <li>1勝した人は次から<b>中が1個抜ける</b>。2勝したら<b>大が1個抜けて、中は戻る</b>。先に3勝で優勝。</li>
 <li><b>★逆転ルール</b>（オンオフできる）：勝ち数で負けている人は、小2個のうち1個が★つきになる。<b>★が見えている状態で3つの列に入って勝つと、その時点で優勝</b>。勝ち数が同じときは★なし。</li>
-<li>先攻は「負けた人」「赤」「青」から選べる（最初の回の「負けた人」は赤が先攻）。同じ盤面が3回出たら引き分け。</li>
+<li class="r5" hidden><b>カオスモード（五目）</b>：7×7マスで、1人18個（小6・中6・大6）。<b>5つ並べたら勝ち</b>。1勝で中が3個、2勝で大が3個抜ける。150手で決着がつかなければ引き分け。コンピューターはLv.1〜10で、オンライン対戦はない。</li>
+<li>先攻は「負けた人」「赤」「青」から選べる（最初の回の「負けた人」は赤が先攻）。同じ盤面が3回出るか、30手で決着がつかなければ千日手で引き分け。<span class="r3">千日手まで持ちこたえると、何かが起きる…？</span></li>
 <li><b>コンピューター</b>はLv.1〜10とLv.99。Lv.6からは優勝を優先し、★で逆転するために途中の回をわざと落とすことがある。Lv.6〜10にはときどき隙があり、レベルが上がるほど減る。<b>Lv.99は0対0からの全局面を計算し終えているので、★ルールがオンなら、どう打っても優勝はできない</b>（引き分けを続けることはできる）。</li>
 <li><b>オンライン対戦</b>：部屋を作った人が赤、入った人が青。先攻と★ルールは部屋を作った人が決める。オンラインでは「1手もどす」は使えない。</li></ul><p><a href="privacy.html" style="color:inherit">プライバシーポリシー</a></p></div>
 </main><div id="ghost"></div>
+<dialog id="god"><p><span>もしかして、、、お前、、、</span><span>はにわ神か！？</span><br><span>仕方ない、</span><span>カオスモードで</span><span>また会おう。</span></p><div class="acts"><button class="b go" id="chaos">カオスモードへ</button><button class="b" id="later">あとで</button></div></dialog>
 <script>{
 const $=i=>document.getElementById(i),N=['小','中','大'],K=[.46,.7,.96],KEY='kabuse3';
-const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const L3=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]],L=L3,L5=[];
+for(let y=0;y<7;y++)for(let x=0;x<7;x++)for(const [dx,dy] of [[1,0],[0,1],[1,1],[-1,1]])if(x+dx*4>=0&&x+dx*4<7&&y+dy*4<7)L5.push([0,1,2,3,4].map(i=>(y+dy*i)*7+x+dx*i));
+// n=盤の一辺 N=マス数 x=駒の倍率 limit=この手数で決着がつかなければ千日手
+const GAMES={3:{n:3,N:9,x:1,L:L3,limit:30},5:{n:7,N:49,x:3,L:L5,limit:150}};
+let G=GAMES[3];
 // 駒 = プレイヤー*3 + サイズ。マスは下から上への配列
 const own=c=>c<3?0:1,siz=c=>c%3,top=a=>a.length?a[a.length-1]:-1;
-const cap=(w,z)=>(w===1&&z===1)||(w===2&&z===2)?1:2;
-const fresh=(first=0,wins=[0,0])=>({b:Array.from({length:9},()=>[]),turn:first,first,wins,past:[],over:null,last:-1,mood:Math.random(),mark:ui.star&&wins[0]!==wins[1]?{p:wins[0]<wins[1]?0:1,at:-1}:null});
-let S,ui={mode:'c2',peek:true,first:'auto',star:true},sel=null,timer=0,note='';
+const cap=(w,z)=>((w===1&&z===1)||(w===2&&z===2)?1:2)*G.x;
+const fresh=(first=0,wins=[0,0])=>({b:Array.from({length:G.N},()=>[]),turn:first,first,wins,past:[],over:null,last:-1,mood:Math.random(),mark:ui.star&&wins[0]!==wins[1]?{p:wins[0]<wins[1]?0:1,at:-1}:null});
+let S,ui={mode:'c2',peek:true,first:'auto',star:true,game:3,modes:{}},sel=null,timer=0,note='';
 const hand=(b,p,z)=>cap(S.wins[p],z)-b.flat().filter(c=>c===p*3+z).length;
-const line=(b,p)=>L.find(l=>l.every(i=>b[i].length&&own(top(b[i]))===p));
+const line=(b,p)=>G.L.find(l=>l.every(i=>b[i].length&&own(top(b[i]))===p));
 // ★つきの小。at は今いるマス(-1は手持ち)。小は必ず一番下なので、マス番号だけで特定できる
-const starLine=(b,k)=>k&&k.at>=0&&top(b[k.at])===k.p*3?L.find(l=>l.includes(k.at)&&l.every(i=>b[i].length&&own(top(b[i]))===k.p)):undefined;
+const starLine=(b,k)=>k&&k.at>=0&&top(b[k.at])===k.p*3?G.L.find(l=>l.includes(k.at)&&l.every(i=>b[i].length&&own(top(b[i]))===k.p)):undefined;
 const markAfter=(b,p,m,k)=>!k||k.p!==p||(m.from===undefined?m.z!==0||!m.mk:m.from!==k.at||siz(top(b[m.from]))!==0)?k:{p,at:m.to};
 const can=(a,c)=>!a.length||(own(top(a))!==own(c)&&siz(top(a))<siz(c));
 function moves(b,p){const r=[];
- for(const z of [2,1,0])if(hand(b,p,z)>0)for(let i=0;i<9;i++)if(can(b[i],p*3+z))r.push({z,to:i});
- for(let f=0;f<9;f++){const c=top(b[f]);if(c>=0&&own(c)===p)for(let i=0;i<9;i++)if(i!==f&&can(b[i],c))r.push({from:f,to:i})}
+ for(const z of [2,1,0])if(hand(b,p,z)>0)for(let i=0;i<G.N;i++)if(can(b[i],p*3+z))r.push({z,to:i});
+ for(let f=0;f<G.N;f++){const c=top(b[f]);if(c>=0&&own(c)===p)for(let i=0;i<G.N;i++)if(i!==f&&can(b[i],c))r.push({from:f,to:i})}
  return r}
 const put=(b,p,m)=>{b[m.to].push(m.from===undefined?p*3+m.z:b[m.from].pop())};
 const back=(b,p,m)=>{const c=b[m.to].pop();if(m.from!==undefined)b[m.from].push(c)};
@@ -211,7 +228,7 @@ function engine(){
   const f=out.m>>4;return{move:f>8?{z:f===12?0:f-9,to:out.m&15,mk:f===12}:{from:f,to:out.m&15},v:out.v,d:out.d,nodes}}}
 
 let wk=null,job=0,brain=null;
-try{wk=new Worker(URL.createObjectURL(new Blob([`const T=(${engine})();onmessage=e=>{const [id,...a]=e.data;postMessage([id,T(...a).move])}`],{type:'text/javascript'})));
+try{wk=new Worker(URL.createObjectURL(new Blob([`const T=(${engine})();let F;const engine5=${engine5};onmessage=e=>{const [id,g,...a]=e.data;if(g===5)F=F||engine5();postMessage([id,(g===5?F:T)(...a).move])}`],{type:'text/javascript'})));
  wk.onmessage=e=>{if(e.data[0]===job&&busy())cpuPlay(e.data[1])};wk.onerror=()=>{wk=null;if(busy())go()}}catch(e){wk=null}
 // 保存データとの互換のため、c4=Lv.5、c6=Lv.99 のまま。cL6〜cL10 が Lv.6〜10
 // 各レベルの [考える時間ms, 読む深さ, 勝ちを見つけたあと★勝ちを探す時間ms]
@@ -253,7 +270,7 @@ function search(){
  const cnt={};for(const x of S.past){const q=JSON.parse(x);if(q.turn===0&&(q.mark||{}).at===(S.mark||{}).at){const k=q.b.map(a=>a.reduce((v,c)=>v+(own(c)+1)*3**siz(c),0)).join();cnt[k]=(cnt[k]||0)+1}}
  const a=[S.b,1,[0,1].flatMap(p=>[0,1,2].map(z=>cap(S.wins[p],z))),LEVEL[ui.mode][0],Object.keys(cnt).filter(k=>cnt[k]>1),S.mark,...LEVEL[ui.mode].slice(1),...(ui.mode==='c6'||trick?plan(S.wins[1],S.wins[0]):[])];
  if(gap&&Math.random()<gap[1])a[6]=2;
- if(wk)wk.postMessage([job,...a]);else{brain=brain||engine();cpuPlay(brain(...a).move)}}
+ if(wk)wk.postMessage([job,3,...a]);else{brain=brain||engine();cpuPlay(brain(...a).move)}}
 const cpu=()=>ui.mode[0]==='c',busy=()=>cpu()&&S.turn===1&&!S.over,online=()=>ui.mode==='on';
 const net={role:'',code:'',peer:null,conn:null,live:false,wait:false,gen:0,seen:0,sent:'',guest:'',tries:0};
 const me=()=>net.role==='guest'?1:0;
@@ -272,12 +289,16 @@ function cup(c,st){const p=own(c),z=siz(c),a=['#e0663c','#4a86e0'][p],d=['#a83c1
  return `<svg class="z${z}" viewBox="0 0 100 100" overflow="visible" aria-hidden="true"><ellipse cx="52" cy="96" rx="${[30,34,46][z]}" ry="5" fill="${k}" opacity=".28"/>${art}${st?'<path d="M50 5l7 14 15 2-11 11 3 15-14-7-14 7 3-15-11-11 15-2z" transform="translate(5 -18) scale(.9)" fill="#ffd23f" stroke="#2a1420" stroke-width="3.5" stroke-linejoin="round"/>':''}</svg>`}
 const star=on=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 7 7 .6-5.400 4.700 1.700 7.200L12 17.600 5.700 21.500l1.700-7.200L2 9.600 9 9z" fill="${on?'#ffd23f':'none'}" stroke="#fff" stroke-width="1.500"/></svg>`;
 
-$('board').innerHTML=[...Array(9)].map((_,i)=>`<button data-i="${i}"></button>`).join('');
+function setGame(g){ui.game=g;G=GAMES[g];$('game').classList.toggle('five',g===5);$('kind').value=g;
+ $('board').innerHTML=[...Array(G.N)].map((_,i)=>`<button data-i="${i}"></button>`).join('');
+ const names=g===5?CH:[...CH,['c6','コンピューター Lv.99'],...(window.claude?[]:[['on','オンライン対戦']])];
+ $('mode').innerHTML=[['2','2人で対戦'],...names].map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}
+const CH=['c1','c2','c3','c35','c4','cL6','cL7','cL8','cL9','cL10'].map((v,i)=>[v,'コンピューター Lv.'+(i+1)]);
 for(const p of [0,1])$('p'+p).innerHTML=`<div class="nm"><span class="who"></span><span class="stars"></span></div><div class="hand">${[0,1,2].map(z=>`<span>${[0,1].map(k=>`<button data-p="${p}" data-z="${z}" data-k="${k}" style="--k:${K[z]}">${cup(p*3+z).replace(/class="z."/,'')}<em style="font-style:normal">${N[z]}</em></button>`).join('')}</span>`).join('')}</div>`;
 
 const starSel=()=>!!sel&&!!S.mark&&S.mark.p===S.turn&&(sel.from===undefined?sel.z===0&&sel.k===0:sel.from===S.mark.at&&siz(top(S.b[sel.from]))===0);
 // ★がある人の小は、枠0が★・枠1がふつう
-const has=(p,z,k)=>{const h=hand(S.b,p,z),m=S.mark;if(z||!m||m.p!==p)return k<h;return k===0?m.at<0:h-(m.at<0?1:0)>0};
+const has=(p,z,k)=>{const h=hand(S.b,p,z),m=S.mark;if(z||!m||m.p!==p)return G.x>1?!k&&h>0:k<h;return k===0?m.at<0:h-(m.at<0?1:0)>0};
 const selPiece=()=>sel===null?-1:sel.from===undefined?S.turn*3+sel.z:top(S.b[sel.from]);
 function draw(){
  const c=selPiece(),wl=S.over&&S.over.p>=0?(S.over.star&&starLine(S.b,S.mark))||line(S.b,S.over.p):null;
@@ -286,37 +307,141 @@ function draw(){
   e.lastChild.innerHTML=(ui.peek||S.over)?a.slice(0,-1).map(x=>`<i class="t${own(x)}">${mk&&!siz(x)?'★':N[siz(x)]}</i>`).join(''):'';
   const mine=!S.over&&!lock()&&t>=0&&own(t)===S.turn;
   e.className=[c>=0&&sel.from!==i&&can(a,c)?'ok':'',sel&&sel.from===i?'sel':'',wl&&wl.includes(i)?'win':'',S.last===i?'pop':'',mine?'pull':''].join(' ');
-  e.setAttribute('aria-label',`${i/3+1|0}段目 ${i%3+1}列目 `+(t<0?'空き':`${own(t)?'青':'赤'}の${st?'★つきの':''}${N[siz(t)]}`))});
+  e.setAttribute('aria-label',`${i/G.n+1|0}段目 ${i%G.n+1}列目 `+(t<0?'空き':`${own(t)?'青':'赤'}の${st?'★つきの':''}${N[siz(t)]}`))});
  for(const p of [0,1]){const s=$('p'+p),w=S.wins[p];s.classList.toggle('on',!S.over&&S.turn===p);
   s.querySelector('.who').textContent=name(p);
   const st=s.querySelector('.stars');st.innerHTML=[0,1,2].map(i=>star(i<w)).join('');st.setAttribute('aria-label',w+'勝');
   s.querySelectorAll('.hand button').forEach(e=>{const z=+e.dataset.z,k=+e.dataset.k,out=k>=cap(w,z),h=has(p,z,k),st=!!S.mark&&S.mark.p===p&&!z&&!k;
    if(e.dataset.m!==''+st){e.dataset.m=st;e.innerHTML=cup(p*3+z,st).replace(/class="z."/,'')+`<em style="font-style:normal">${st?'★小':N[z]}</em>`}
+   const five=G.x>1,left=hand(S.b,p,z)-(!z&&S.mark&&S.mark.p===p&&S.mark.at<0?1:0);e.hidden=five&&k===1&&!(!z&&S.mark&&S.mark.p===p);
+   e.lastChild.textContent=st?'★小':N[z]+(five?'×'+left:'');
    e.disabled=!h||!!S.over||S.turn!==p||lock();
    e.querySelector('svg').style.cssText=h?'opacity:1;filter:none':'';
    e.className=(sel&&sel.from===undefined&&S.turn===p&&sel.z===z&&sel.k===k?'sel ':'')+(e.disabled?'':'pull');
-   const t=e.lastChild;t.className=out?'off':'';e.setAttribute('aria-label',`${name(p)}の${st?'★つきの':''}${N[z]}${out?'（お休み）':h?'':'（使用中）'}`)})}
+   const t=e.lastChild;t.className=out&&!five?'off':'';e.setAttribute('aria-label',`${name(p)}の${st?'★つきの':''}${N[z]}${out?'（お休み）':h?'':'（使用中）'}`)})}
  const o=S.over;
- $('msg').textContent=note||(o?(o.p<0?'引き分け！':S.wins[o.p]>=3?`${o.star?'★で一発逆転！ ':''}${name(o.p)}の優勝！`:`${name(o.p)}の勝ち！ 次は「${S.wins[o.p]===1?'中':'大'}」が1個抜ける`):busy()?'コンピューターが考え中…':online()&&!net.live?'相手とつながると始まる':lock()?'相手の番':sel?'緑のマスに置ける':`${name(S.turn)}の番。はにわを選ぶ`);
+ $('msg').textContent=note||(o?(o.p<0?'千日手！ 引き分け':S.wins[o.p]>=3?`${o.star?'★で一発逆転！ ':''}${name(o.p)}の優勝！`:`${name(o.p)}の勝ち！ 次は「${S.wins[o.p]===1?'中':'大'}」が${G.x}個抜ける`):busy()?'コンピューターが考え中…':online()&&!net.live?'相手とつながると始まる':lock()?'相手の番':sel?'緑のマスに置ける':`${name(S.turn)}の番。はにわを選ぶ`);
  $('next').hidden=!o;$('next').textContent=o&&o.p>=0&&S.wins[o.p]>=3?'もう一度遊ぶ':'次の回へ';
  $('undo').disabled=!!o||online()||busy()||S.past.length<(cpu()?2:1);
  $('mode').value=ui.mode;$('first').value=ui.first;[0,1].forEach(p=>$('first').options[p].textContent=cpu()?(p?'コンピューター':'あなた'):name(p));$('peek').checked=ui.peek;$('star').checked=ui.star;
  const guest=online()&&me()===1;$('reset').disabled=$('first').disabled=$('star').disabled=guest;$('next').disabled=online()&&!net.live;
  $('game').classList.toggle('flip',guest);$('net').hidden=!online();$('invite').hidden=net.live;
- if(online())share();else try{localStorage.setItem(KEY,JSON.stringify({S,ui}))}catch(e){}}
+ if(online())share();else{ui.modes[ui.game]=ui.mode;keep[ui.game]=S;try{localStorage.setItem(KEY,JSON.stringify({S:keep[3],S5:keep[5],ui}))}catch(e){}}
+ $('kind').hidden=!opened;$('kind').disabled=online();document.querySelectorAll('.r5').forEach(e=>e.hidden=!opened);
+ // 三目で千日手になったらカオスモードを解放する
+ if(o&&o.p<0&&G.n===3&&!o.seen){o.seen=true;if(!opened){opened=true;try{localStorage.setItem(OPEN,'1')}catch(e){}$('kind').hidden=false;document.querySelectorAll('.r5').forEach(e=>e.hidden=false)}
+  $('god').querySelector('svg')?.remove();$('god').insertAdjacentHTML('afterbegin',cup(2));$('chaos').hidden=online();if(!$('god').open)$('god').showModal()}}
+const keep={},OPEN='haniwaChaos';let opened=false;try{opened=localStorage.getItem(OPEN)==='1'}catch(e){}
 function play(m){
  const p=S.turn;S.past.push(JSON.stringify({b:S.b,turn:p,last:S.last,mark:S.mark}));
  S.mark=markAfter(S.b,p,m,S.mark);put(S.b,p,m);S.last=m.to;sel=null;note='';S.turn=1-p;
  const r=result(S.b,p),key=S.b.join('|'),at=(S.mark||{}).at;
  if(r>=0){const star=!!S.mark&&S.mark.p===r&&!!starLine(S.b,S.mark);if(star)S.wins[r]=3;else S.wins[r]++;S.over={p:r,star}}
- else if(!moves(S.b,S.turn).length||S.past.filter(x=>{const q=JSON.parse(x);return q.turn===S.turn&&q.b.join('|')===key&&(q.mark||{}).at===at}).length>=2)S.over={p:-1};
+ else if(!moves(S.b,S.turn).length||S.past.filter(x=>{const q=JSON.parse(x);return q.turn===S.turn&&q.b.join('|')===key&&(q.mark||{}).at===at}).length>=2||S.past.length>=G.limit)S.over={p:-1};
  draw();go()}
 // 自分の手。オンラインで部屋に入った側は、部屋の主に送って結果を待つ
 const act=m=>{if(online()&&me()===1){net.wait=true;sel=null;send({t:'move',m,n:S.b.flat().length+':'+S.turn});draw()}else play(m)};
+// 五目はにわ(7×7、5つ並べ)用のCPU。列ごとの形の点数を差分で更新し、有望な手だけを読む
+function engine5(){
+ const n=7,N=49,P3=[1,3,9],TOP=new Int8Array(27).fill(-1),LN=[],AT=[...Array(N)].map(()=>[]);
+ for(let s=1;s<27;s++)for(let z=0;z<3;z++){const o=(s/P3[z]|0)%3;if(o)TOP[s]=(o-1)*3+z}
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++)for(const [dx,dy] of [[1,0],[0,1],[1,1],[-1,1]]){const ex=x+dx*4,ey=y+dy*4;if(ex<0||ex>=n||ey>=n)continue;const l=[0,1,2,3,4].map(i=>(y+dy*i)*n+x+dx*i);l.forEach(c=>AT[c].push(LN.length));LN.push(l)}
+ const M=LN.length,IN=new Uint8Array(M*N),CT=[new Int8Array(M),new Int8Array(M)],FOUR=[0,0],S=new Int8Array(N),H=new Int8Array(6),K=new Int8Array(M*6),LS=new Float64Array(M),BASE=[0,1,7,36,190,4000],HV=[1,3,6],W=20000,W1=10000,MATE=9000;
+ LN.forEach((l,i)=>l.forEach(c=>IN[i*N+c]=1));
+ // 同じ局面を読み直さないための置換表
+ let seed=99;const rnd=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return t^t>>>14},ZA=Int32Array.from({length:N*27},rnd),ZB=Int32Array.from({length:N*27},rnd),SZ=1<<19,TA=new Int32Array(SZ),TB=new Int32Array(SZ),TV=new Float64Array(SZ),TM=new Int16Array(SZ),TD=new Int8Array(SZ),TF=new Int8Array(SZ);let h1=0,h2=0;
+ let E=0,SP=-1,MK=-1,end=0,wide=12,ticks=0;
+ const own=(l,p)=>CT[p][l];
+ const side=(l,p)=>{const a=own(l,p),q=(1-p)*3+l*6;if(!a||K[q+2])return 0;
+  let v=BASE[a];if(K[q])v*=K[q]>1?.2:.5;if(K[q+1])v*=K[q+1]>1?.12:.38;
+  v*=1+.05*K[l*6+p*3+2]+.02*K[l*6+p*3+1];if(SP===p&&MK>=0&&TOP[S[MK]]===p*3&&IN[l*N+MK])v*=1.3;return v};
+ const fix=c=>{for(const l of AT[c]){E-=LS[l];LS[l]=side(l,0)-side(l,1);E+=LS[l]}};
+ const set=(c,v)=>{const a=TOP[S[c]],b=TOP[v];h1^=ZA[c*27+S[c]]^ZA[c*27+v];h2^=ZB[c*27+S[c]]^ZB[c*27+v];S[c]=v;const A=AT[c];
+  if(a>=0){const p=a<3?0:1,C=CT[p];for(let i=0;i<A.length;i++){const l=A[i];K[l*6+a]--;if(C[l]===4)FOUR[p]--;if(--C[l]===4)FOUR[p]++}}
+  if(b>=0){const p=b<3?0:1,C=CT[p];for(let i=0;i<A.length;i++){const l=A[i];K[l*6+b]++;if(C[l]===4)FOUR[p]--;if(++C[l]===4)FOUR[p]++}}};
+ // 点数を書き換えずに、マスcを変えたときの差だけを求める
+ const delta=c=>{let d=0;const A=AT[c];for(let i=0;i<A.length;i++){const l=A[i];d+=side(l,0)-side(l,1)-LS[l]}return d};
+ // 手 = 出どころ*64+行き先。出どころ 0-48はマス、49-51は手持ちの小中大、52は手持ちの★小
+ const size=m=>{const f=m>>6;return f===52?0:f>48?f-49:TOP[S[f]]%3};
+ const make=(p,m)=>{const f=m>>6,t=m&63,z=size(m);if(f===52)MK=t;else if(f>48)H[p*3+z]--;else{set(f,S[f]-(p+1)*P3[z]);if(!z&&f===MK)MK=t}
+  set(t,S[t]+(p+1)*P3[z]);if(f<49)fix(f);fix(t);return z};
+ const undo=(p,m,z)=>{const f=m>>6,t=m&63;set(t,S[t]-(p+1)*P3[z]);if(f===52)MK=-1;else if(f>48)H[p*3+z]++;else{set(f,S[f]+(p+1)*P3[z]);if(!z&&t===MK)MK=f}if(f<49)fix(f);fix(t)};
+ const full=(p,cells)=>{let r=0;for(const c of cells)for(const l of AT[c])if(own(l,p)===5){if(SP===p&&MK>=0&&TOP[S[MK]]===p*3&&IN[l*N+MK])return W;r=W1}return r};
+ // pが指した直後。持ち上げて相手の列が出たら相手の勝ち
+ const res=(p,m)=>{const f=m>>6,t=m&63;if(f<49){const o=full(1-p,[f]);if(o)return-o}return full(p,[t])};
+ const ok=(c,z)=>{const t=TOP[S[c]];return t<0||t%3<z};
+ const can=(c,p,z)=>{const t=TOP[S[c]];return t<0||((t<3?0:1)!==p&&t%3<z)};
+ const src=p=>{const a=[];for(let z=0;z<3;z++)if(H[p*3+z]>0)a.push([49+z,z]);if(SP===p&&MK<0)a.push([52,0]);for(let c=0;c<N;c++){const t=TOP[S[c]];if(t>=0&&(t<3?0:1)===p)a.push([c,t%3])}return a};
+ // 次の1手で勝てる手 [価値,手]。なければ null
+ function win(p){if(!FOUR[p])return null;let best=null,sr=null;
+  for(let l=0;l<M;l++)if(own(l,p)===4){let x=-1;for(const c of LN[l]){const t=TOP[S[c]];if(t<0||(t<3?0:1)!==p){x=c;break}}
+   if(TOP[S[x]]%3===2&&TOP[S[x]]>=0)continue;sr=sr||src(p);
+   for(const [f,z] of sr)if(can(x,p,z)&&(f>48||!IN[l*N+f])){const m=f*64+x,y=make(p,m),r=res(p,m);undo(p,m,y);if(r>0&&(!best||r>best[0])){best=[r,m];if(r===W||SP!==p)return best}}}
+  return best}
+ // 相手の次の勝ちを防ぐ手だけを集める
+ function guard(p){const T=new Set();for(let l=0;l<M;l++)if(own(l,1-p)===4)for(const c of LN[l])T.add(c);
+  const a=[];for(const [f,z] of src(p))for(const t of T)if(t!==f&&can(t,p,z)){const m=f*64+t,y=make(p,m);if(res(p,m)>=0&&!win(1-p))a.push([p?-E:E,m,hv(p)]);undo(p,m,y)}
+  return a.map(([e,m,h])=>[e+h,m]).sort((x,y)=>y[0]-x[0])}
+ const hv=p=>{let s=0;for(let z=0;z<3;z++)s+=(H[p*3+z]-H[3-p*3+z])*HV[z];return s};
+ // 置く価値と、どかす損失を別々に測って足し合わせ、上位の手を選ぶ
+ function rank(p,k){const sg=p?-1:1,G=[[],[],[]],a=[];
+  for(let z=0;z<3;z++){const v=(p+1)*P3[z];for(let c=0;c<N;c++)if(can(c,p,z)){set(c,S[c]+v);G[z].push([delta(c)*sg,c]);set(c,S[c]-v)}G[z].sort((x,y)=>y[0]-x[0]);G[z].length=Math.min(G[z].length,k+2)}
+  for(const [f,z] of src(p)){let cost=f===52?0:f>48?HV[z]:0;if(f<49){const v=(p+1)*P3[z];set(f,S[f]-v);cost=-delta(f)*sg;set(f,S[f]+v)}
+   if(f===52)cost=-1;for(const [g,c] of G[z])if(c!==f)a.push([g-cost,f*64+c])}
+  a.sort((x,y)=>y[0]-x[0]);return a}
+ const evalu=p=>(p?-E:E)+hv(p)+12;
+ function go(p,d,al,be,ply){
+  if((++ticks&63)===0&&performance.now()>end)throw 0;
+  const a=h1^(p?0x5bd1e995:0)^Math.imul(MK+2,0x2545F491),q=a&SZ-1,d0=d,al0=al;let hm=-1;
+  if(d>0&&TF[q]&&TA[q]===a&&TB[q]===h2){hm=TM[q];if(TD[q]>=d){let v=TV[q];if(v>MATE)v-=ply;else if(v<-MATE)v+=ply;const f=TF[q];if(f===1||(f===2&&v>=be)||(f===3&&v<=al))return v}}
+  const w=win(p);if(w)return w[0]-ply-1;
+  const t=win(1-p);let L;
+  if(t){if(ply>16)return evalu(p)-200;L=guard(p);if(!L.length)return-(t[0]-ply-2);d++;L.length=Math.min(L.length,wide)}
+  else{if(d<=0)return evalu(p);L=rank(p,wide);L.length=Math.min(L.length,wide)}
+  if(hm>=0){const i=L.findIndex(e=>e[1]===hm);if(i>0)L.unshift(L.splice(i,1)[0])}
+  let b=-1e9,bm=-1;for(const [,m] of L){const z=make(p,m);let v;try{const r=res(p,m);v=r?(r>0?r-ply-1:r+ply+1):-go(1-p,d-1,-be,-al,ply+1)}finally{undo(p,m,z)}
+   if(v>b){b=v;bm=m}if(v>al)al=v;if(al>=be)break}
+  if(b===-1e9)return 0;if(d0>0){TA[q]=a;TB[q]=h2;TV[q]=b>MATE?b+ply:b<-MATE?b-ply:b;TM[q]=bm;TD[q]=d0;TF[q]=b>=be?2:b<=al0?3:1}
+  return b}
+ // o = {d:深さ, k:読む手の数, ms, noise:評価のぶれ, blind:読まずに打つ割合}
+ return(b,p,cap,star,avoid,o)=>{
+  S.fill(0);H.set(cap);K.fill(0);LS.fill(0);CT[0].fill(0);CT[1].fill(0);FOUR[0]=FOUR[1]=0;h1=h2=0;TF.fill(0);E=0;SP=-1;MK=-1;b.forEach((a,c)=>{let v=0;for(const x of a){v+=((x/3|0)+1)*P3[x%3];H[x]--}if(v)set(c,v)});
+  if(star){SP=star.p;MK=star.at;if(MK<0)H[SP*3]--;else H[SP*3]+=0}
+  for(let l=0;l<M;l++){LS[l]=side(l,0)-side(l,1);E+=LS[l]}
+  wide=o.k;end=performance.now()+o.ms;ticks=0;const out=m=>{const f=m>>6,t=m&63;return f>48?{z:f===52?0:f-49,to:t,mk:f===52}:{from:f,to:t}};
+  const blind=Math.random()<o.blind,w=win(p);if(w&&!(blind&&Math.random()<.5))return{move:out(w[1]),v:w[0],d:0};
+  const jit=()=>(Math.random()-.5)*o.noise;
+  let R=[];if(!blind&&win(1-p))R=guard(p);const safe=R.length>0;if(!safe)R=rank(p,Math.max(wide,12));
+  R=R.filter(([,m])=>{const z=make(p,m),r=res(p,m),k=[...S].join();undo(p,m,z);return r>=0&&!avoid.includes(k)}).slice(0,safe?40:Math.max(wide*2,12));
+  if(!R.length){R=rank(p,49);if(!R.length)return{move:null}}
+  // 真ん中寄りを少し優先し、同じ点なら毎回違う手にする
+  R=R.map(([v,m])=>({m,s:v+jit()+Math.random()-.3*(Math.abs((m&63)%7-3)+Math.abs(((m&63)/7|0)-3))})).sort((x,y)=>y.s-x.s);
+  let best=R[0],depth=0,val=0;if(blind)return{move:out(best.m),v:0,d:0};
+  try{for(let d=1;d<=o.d;d++){let al=-1e9,bm=null;
+   for(const e of R){const z=make(p,e.m);try{const nz=e.j===undefined?(e.j=jit()*.5+Math.random()):e.j;e.v=-go(1-p,d-1,-1e9,-(al-nz),1);if(Math.abs(e.v)<MATE)e.v+=nz}finally{undo(p,e.m,z)}
+    if(e.v>al){al=e.v;bm=e}}
+   best=bm;val=al;depth=d;R.sort((x,y)=>(y===bm)-(x===bm)||y.v-x.v);if(Math.abs(al)>MATE)break}}catch(e){if(e!==0)throw e}
+  return{move:out(best.m),v:val,d:depth}}}
+// カオスモードの Lv.1〜10
+const LEVEL5=[{d:1,k:8,ms:300,noise:110,blind:.6},
+ {d:1,k:8,ms:300,noise:45,blind:.33},
+ {d:1,k:10,ms:400,noise:12,blind:.1},
+ {d:2,k:10,ms:600,noise:16,blind:.1},
+ {d:2,k:12,ms:800,noise:8,blind:.06},
+ {d:2,k:14,ms:800,noise:2,blind:.01},
+ {d:3,k:10,ms:1000,noise:3,blind:.01},
+ {d:3,k:14,ms:1500,noise:0,blind:0},
+ {d:4,k:12,ms:2500,noise:0,blind:0},
+ {d:14,k:12,ms:6000,noise:0,blind:0}];
+let brain5=null;
+function chaos(){const cnt={};for(const x of S.past){const q=JSON.parse(x);if(q.turn===0&&(q.mark||{}).at===(S.mark||{}).at){const k=q.b.map(a=>a.reduce((v,c)=>v+(own(c)+1)*3**siz(c),0)).join();cnt[k]=(cnt[k]||0)+1}}
+ const a=[S.b,1,[0,1].flatMap(p=>[0,1,2].map(z=>cap(S.wins[p],z))),S.mark,Object.keys(cnt).filter(k=>cnt[k]>1),LEVEL5[CH.findIndex(c=>c[0]===ui.mode)]];
+ if(wk)wk.postMessage([job,5,...a]);else{brain5=brain5||engine5();cpuPlay(brain5(...a).move)}}
 function cpuPlay(m){const k=S.mark,mk=!!k&&k.p===1&&k.at<0;
- if(k&&k.p===1&&ui.mode!=='c1')for(const x of moves(S.b,1)){const y={...x,mk},n=markAfter(S.b,1,y,k);put(S.b,1,y);const ok=result(S.b,1)===1&&starLine(S.b,n);back(S.b,1,y);if(ok)return play(y)}
+ if(k&&k.p===1&&G.n===3&&ui.mode!=='c1')for(const x of moves(S.b,1)){const y={...x,mk},n=markAfter(S.b,1,y,k);put(S.b,1,y);const ok=result(S.b,1)===1&&starLine(S.b,n);back(S.b,1,y);if(ok)return play(y)}
+ if(!m.from&&m.from!==0&&G.x>1&&k&&k.p===1&&m.z===0&&!m.mk&&!has(1,0,1))m.mk=true;
  play({...m,mk:m.mk===undefined?mk:m.mk})}
-function go(){clearTimeout(timer);job++;if(busy())timer=setTimeout(()=>LEVEL[ui.mode]?strongest():cpuPlay(think(S.b,1,+ui.mode[1])),550)}
+function go(){clearTimeout(timer);job++;if(busy())timer=setTimeout(()=>G.n>3?chaos():LEVEL[ui.mode]?strongest():cpuPlay(think(S.b,1,+ui.mode[1])),550)}
 function target(i){
  if(S.over||lock())return;
  const c=selPiece(),t=top(S.b[i]);note='';
@@ -351,10 +476,13 @@ let sure=0;
 const calm=()=>{clearTimeout(sure);sure=0;$('reset').textContent='最初からやり直す'};
 const restart=()=>{calm();S=fresh(lead(0));sel=null;note='';draw();go()};
 $('reset').onclick=()=>{if(sure||(!S.past.length&&!(S.wins[0]+S.wins[1])))return restart();$('reset').textContent='勝ち数も消す？ もう一度押す';sure=setTimeout(calm,3000)};
+function swap(g){if(g===ui.game)return;calm();clearTimeout(timer);job++;ui.modes[ui.game]=ui.mode;setGame(g);ui.mode=ui.modes[g]||'c3';S=keep[g]||fresh();sel=null;note='';if(ui.mode==='c6')getBook();draw();go()}
+$('kind').onchange=e=>swap(+e.target.value);
+$('chaos').onclick=()=>{$('god').close();swap(5)};$('later').onclick=()=>$('god').close();
 const load=()=>{let v=null;try{v=JSON.parse(localStorage.getItem(KEY))}catch(e){}return v};
 $('mode').onchange=e=>{const m=e.target.value,was=online();calm();
  if(m==='on'){if(!was){ui.mode='on';lobby('部屋を作るか、相手からもらったコードで入る。');restart()}return}
- if(was){quit();const v=load();if(v&&v.S){S=v.S;ui={...ui,...v.ui}}else{ui.mode='2';S=fresh()}sel=null;note=''}
+ if(was){quit();const v=load();if(v&&v.S){S=v.S;ui={...ui,...v.ui,game:3}}else{ui.mode='2';S=fresh()}sel=null;note=''}
  const kind=cpu();ui.mode=m;if(m==='c6')getBook();if(kind!==cpu())restart();else{draw();go()}};
 
 // ---- オンライン対戦 (PeerJS / WebRTC)。盤面は部屋を作った側(赤)が管理し、変わるたびに全体を送る ----
@@ -431,7 +559,7 @@ $('leave').onclick=()=>{quit();S=fresh();sel=null;lobby('部屋を出ました�
 $('invite').onclick=async()=>{const url=location.origin+location.pathname+'#r-'+net.code,text='はにわ戦争WEB版で対戦しよう！ 部屋コード '+net.code;
  if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:'はにわ戦争WEB版',text,url});return}catch(e){if(e.name==='AbortError')return}}
  try{await navigator.clipboard.writeText(text+'\n'+url);say('招待リンクをコピーしました。相手に送って、このまま待つ。')}catch(e){say('このリンクを送ってください： '+url)}};
-function fromLink(){const h=/^#r-([A-Z2-9]{6})$/i.exec(location.hash);if(!h)return false;const code=h[1].toUpperCase();if(code===net.code)return true;
+function fromLink(){const h=/^#r-([A-Z2-9]{6})$/i.exec(location.hash);if(!h)return false;if(ui.game!==3){if(S)keep[ui.game]=S;ui.modes[ui.game]=ui.mode;setGame(3)}const code=h[1].toUpperCase();if(code===net.code)return true;
  let v=null;try{v=JSON.parse(sessionStorage.getItem(ROOM))}catch(e){}
  ui.mode='on';
  if(v&&v.code===code){S={...clean(v.S),past:Array.isArray(v.S.past)?v.S.past:[]};ui.first=v.first;ui.star=v.star;enter('host',code,15)}else joinRoom(code);
@@ -444,9 +572,10 @@ $('first').onchange=e=>{ui.first=e.target.value;note='';
 $('star').onchange=e=>{ui.star=e.target.checked;note='';reround(S.wins[0]!==S.wins[1]?'★ルールの変更は次の回から':'')};
 $('peek').onchange=e=>{ui.peek=e.target.checked;draw()};
 const start=d=>{let v=d&&d.S?d:null;if(!v)try{v=JSON.parse(localStorage.getItem(KEY))}catch(e){}
- S=v&&v.S?v.S:fresh();if(v&&v.ui)ui={...ui,...v.ui};if(window.claude)$('mode').querySelector('[value=on]').remove();else if(fromLink())return;draw();go()};
+ if(v&&v.ui)ui={...ui,...v.ui,modes:v.ui.modes||{}};if(v&&v.S)keep[3]=v.S;if(v&&v.S5)keep[5]=v.S5;
+ const g=opened&&ui.game===5?5:3;setGame(g);S=keep[g]||fresh();if(!window.claude&&fromLink())return;draw();go()};
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 const hot=window.claude&&window.claude.hot;
-if(hot&&hot.snapshot)hot.snapshot(()=>({S,ui}));
+if(hot&&hot.snapshot)hot.snapshot(()=>({S:keep[3],S5:keep[5],ui}));
 hot&&hot.ready?hot.ready(start):start(hot&&hot.data);
 }</script></body></html>
