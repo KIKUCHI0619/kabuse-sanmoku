@@ -92,7 +92,7 @@ section{display:flex;flex-direction:column}
 <li>動かしたせいで相手の3つが並んでしまったら、相手の勝ち。</li>
 <li>1勝した人は次から<b>中が1個抜ける</b>。2勝したら<b>大が1個抜けて、中は戻る</b>。先に3勝で優勝。</li>
 <li><b>★逆転ルール</b>（オンオフできる）：勝ち数で負けている人は、小2個のうち1個が★つきになる。<b>★が見えている状態で3つの列に入って勝つと、その時点で優勝</b>。勝ち数が同じときは★なし。</li>
-<li class="r5" hidden><b>カオスモード（五目）</b>：7×7マスで、1人18個（小6・中6・大6）。<b>5つ並べたら勝ち</b>。1勝で中が3個、2勝で大が3個抜ける。150手で決着がつかなければ引き分け。コンピューターはLv.1〜10で、オンライン対戦はない。</li>
+<li class="r5" hidden><b>カオスモード（五目）</b>：7×7マスで、1人18個（小6・中6・大6）。<b>5つ並べたら勝ち</b>。1勝で中が3個、2勝で大が3個抜ける。150手で決着がつかなければ引き分け。コンピューターはLv.1〜10。オンライン対戦では、部屋を作った人がモードを選ぶ。</li>
 <li>先攻は「負けた人」「赤」「青」から選べる（最初の回の「負けた人」は赤が先攻）。同じ盤面が3回出るか、30手で決着がつかなければ千日手で引き分け。<span class="r3">千日手まで持ちこたえると、何かが起きる…？</span></li>
 <li><b>コンピューター</b>はLv.1〜10とLv.99。Lv.6からは優勝を優先し、★で逆転するために途中の回をわざと落とすことがある。Lv.6〜10にはときどき隙があり、レベルが上がるほど減る。<b>Lv.99は0対0からの全局面を計算し終えているので、★ルールがオンなら、どう打っても優勝はできない</b>（引き分けを続けることはできる）。</li>
 <li><b>オンライン対戦</b>：部屋を作った人が赤、入った人が青。先攻と★ルールは部屋を作った人が決める。オンラインでは「1手もどす」は使えない。</li></ul><p><a href="privacy.html" style="color:inherit">プライバシーポリシー</a></p></div>
@@ -291,7 +291,7 @@ const star=on=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 7 7
 
 function setGame(g){ui.game=g;G=GAMES[g];$('game').classList.toggle('five',g===5);$('kind').value=g;
  $('board').innerHTML=[...Array(G.N)].map((_,i)=>`<button data-i="${i}"></button>`).join('');
- const names=g===5?CH:[...CH,['c6','コンピューター Lv.99'],...(window.claude?[]:[['on','オンライン対戦']])];
+ const names=[...CH,...(g===5?[]:[['c6','コンピューター Lv.99']]),...(window.claude?[]:[['on','オンライン対戦']])];
  $('mode').innerHTML=[['2','2人で対戦'],...names].map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}
 const CH=['c1','c2','c3','c35','c4','cL6','cL7','cL8','cL9','cL10'].map((v,i)=>[v,'コンピューター Lv.'+(i+1)]);
 for(const p of [0,1])$('p'+p).innerHTML=`<div class="nm"><span class="who"></span><span class="stars"></span></div><div class="hand">${[0,1,2].map(z=>`<span>${[0,1].map(k=>`<button data-p="${p}" data-z="${z}" data-k="${k}" style="--k:${K[z]}">${cup(p*3+z).replace(/class="z."/,'')}<em style="font-style:normal">${N[z]}</em></button>`).join('')}</span>`).join('')}</div>`;
@@ -327,10 +327,10 @@ function draw(){
  const guest=online()&&me()===1;$('reset').disabled=$('first').disabled=$('star').disabled=guest;$('next').disabled=online()&&!net.live;
  $('game').classList.toggle('flip',guest);$('net').hidden=!online();$('invite').hidden=net.live;
  if(online())share();else{ui.modes[ui.game]=ui.mode;keep[ui.game]=S;try{localStorage.setItem(KEY,JSON.stringify({S:keep[3],S5:keep[5],ui}))}catch(e){}}
- $('kind').hidden=!opened;$('kind').disabled=online();document.querySelectorAll('.r5').forEach(e=>e.hidden=!opened);
+ $('kind').hidden=!opened&&G.n===3;$('kind').disabled=!free();document.querySelectorAll('.r5').forEach(e=>e.hidden=!opened&&G.n===3);
  // 三目で千日手になったらカオスモードを解放する
  if(o&&o.p<0&&G.n===3&&!o.seen){o.seen=true;if(!opened){opened=true;try{localStorage.setItem(OPEN,'1')}catch(e){}$('kind').hidden=false;document.querySelectorAll('.r5').forEach(e=>e.hidden=false)}
-  $('god').querySelector('svg')?.remove();$('god').insertAdjacentHTML('afterbegin',cup(2));$('chaos').hidden=online();if(!$('god').open)$('god').showModal()}}
+  $('god').querySelector('svg')?.remove();$('god').insertAdjacentHTML('afterbegin',cup(2));$('chaos').hidden=guest;if(!$('god').open)$('god').showModal()}}
 const keep={},OPEN='haniwaChaos';let opened=false;try{opened=localStorage.getItem(OPEN)==='1'}catch(e){}
 function play(m){
  const p=S.turn;S.past.push(JSON.stringify({b:S.b,turn:p,last:S.last,mark:S.mark}));
@@ -476,13 +476,19 @@ let sure=0;
 const calm=()=>{clearTimeout(sure);sure=0;$('reset').textContent='最初からやり直す'};
 const restart=()=>{calm();S=fresh(lead(0));sel=null;note='';draw();go()};
 $('reset').onclick=()=>{if(sure||(!S.past.length&&!(S.wins[0]+S.wins[1])))return restart();$('reset').textContent='勝ち数も消す？ もう一度押す';sure=setTimeout(calm,3000)};
-function swap(g){if(g===ui.game)return;calm();clearTimeout(timer);job++;ui.modes[ui.game]=ui.mode;setGame(g);ui.mode=ui.modes[g]||'c3';S=keep[g]||fresh();sel=null;note='';if(ui.mode==='c6')getBook();draw();go()}
+// オンラインでモードを変えられるのは部屋主だけ。勝負の途中では変えられない
+const free=()=>!online()||!net.role||(net.role==='host'&&(S.over?S.over.p<0||S.wins[S.over.p]>=3:!S.past.length&&!(S.wins[0]+S.wins[1])));
+// 解放前の人がカオスモードの部屋から出たら三目に戻す
+const home=()=>{if(!opened&&ui.game!==3)setGame(3)};
+function swap(g){if(g===ui.game)return;calm();
+ if(online()){if(free()){setGame(g);S=fresh(lead(0));sel=null;note=''}else note='モードの変更は勝負がついてから';return draw()}
+ clearTimeout(timer);job++;ui.modes[ui.game]=ui.mode;setGame(g);ui.mode=ui.modes[g]||'c3';S=keep[g]||fresh();sel=null;note='';if(ui.mode==='c6')getBook();draw();go()}
 $('kind').onchange=e=>swap(+e.target.value);
 $('chaos').onclick=()=>{$('god').close();swap(5)};$('later').onclick=()=>$('god').close();
 const load=()=>{let v=null;try{v=JSON.parse(localStorage.getItem(KEY))}catch(e){}return v};
 $('mode').onchange=e=>{const m=e.target.value,was=online();calm();
  if(m==='on'){if(!was){ui.mode='on';lobby('部屋を作るか、相手からもらったコードで入る。');restart()}return}
- if(was){quit();const v=load();if(v&&v.S){S=v.S;ui={...ui,...v.ui,game:3}}else{ui.mode='2';S=fresh()}sel=null;note=''}
+ if(was){quit();const v=load();home();const g=ui.game;if(v&&v.ui){ui={...ui,...v.ui,game:g,modes:v.ui.modes||{}};ui.mode=ui.modes[g]||'c3'}else ui.mode='2';S=keep[g]||fresh();sel=null;note=''}
  const kind=cpu();ui.mode=m;if(m==='c6')getBook();if(kind!==cpu())restart();else{draw();go()}};
 
 // ---- オンライン対戦 (PeerJS / WebRTC)。盤面は部屋を作った側(赤)が管理し、変わるたびに全体を送る ----
@@ -492,17 +498,17 @@ const rand=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>ABC[x%ABC.le
 const send=o=>{if(net.conn&&net.conn.open)net.conn.send(o)};
 const setHash=h=>{try{history.replaceState(null,'',location.pathname+location.search+(h?'#r-'+h:''))}catch(e){}};
 function share(){if(net.role!=='host')return;
- const s={...S,past:[]},j=JSON.stringify([s,ui.first,ui.star]);
- if(net.live&&j!==net.sent){net.sent=j;send({t:'sync',S:s,first:ui.first,star:ui.star})}
- try{sessionStorage.setItem(ROOM,JSON.stringify({code:net.code,S,first:ui.first,star:ui.star}))}catch(e){}}
+ const s={...S,past:[]},j=JSON.stringify([s,ui.first,ui.star,ui.game]);
+ if(net.live&&j!==net.sent){net.sent=j;send({t:'sync',S:s,first:ui.first,star:ui.star,game:ui.game})}
+ try{sessionStorage.setItem(ROOM,JSON.stringify({code:net.code,S,first:ui.first,star:ui.star,game:ui.game}))}catch(e){}}
 function lobby(t){$('lobby').hidden=false;$('room').hidden=true;say(t)}
 function quit(){net.gen++;clearTimeout(net.timer);if(net.peer)net.peer.destroy();Object.assign(net,{role:'',code:'',peer:null,conn:null,live:false,wait:false,sent:'',guest:'',tries:0,met:false});setHash('');try{sessionStorage.removeItem(ROOM)}catch(e){}}
 function dropDrag(){drag=null;sel=null;$('ghost').style.display='none'}
 function setLive(on,t){net.live=on;net.wait=false;net.sent='';dropDrag();note='';say(t);draw()}
 // 相手から届いた値は、決まった形の数値だけを取り出して使う
-function clean(x){const n=(v,a,b)=>{if(!Number.isInteger(v)||v<a||v>b)throw Error('bad');return v};
- if(!Array.isArray(x.b)||x.b.length!==9||x.b.some(a=>!Array.isArray(a)||a.length>3))throw Error('bad');
- return{b:x.b.map(a=>a.map(c=>n(c,0,5))),turn:n(x.turn,0,1),first:n(x.first,0,1),wins:[n(x.wins[0],0,3),n(x.wins[1],0,3)],past:[],over:x.over?{p:n(x.over.p,-1,1),star:!!x.over.star}:null,last:n(x.last,-1,8),mark:x.mark?{p:n(x.mark.p,0,1),at:n(x.mark.at,-1,8)}:null}}
+function clean(x,N){const n=(v,a,b)=>{if(!Number.isInteger(v)||v<a||v>b)throw Error('bad');return v};
+ if(!Array.isArray(x.b)||x.b.length!==N||x.b.some(a=>!Array.isArray(a)||a.length>3))throw Error('bad');
+ return{b:x.b.map(a=>a.map(c=>n(c,0,5))),turn:n(x.turn,0,1),first:n(x.first,0,1),wins:[n(x.wins[0],0,3),n(x.wins[1],0,3)],past:[],over:x.over?{p:n(x.over.p,-1,1),star:!!x.over.star}:null,last:n(x.last,-1,N-1),mark:x.mark?{p:n(x.mark.p,0,1),at:n(x.mark.at,-1,N-1)}:null}}
 function legal(m){if(!m||typeof m!=='object')return null;
  const mv=moves(S.b,1).find(x=>x.to===m.to&&x.from===m.from&&x.z===m.z);if(!mv)return null;
  if(mv.z===0&&S.mark&&S.mark.p===1){if(!has(1,0,m.mk?0:1))return null;return{...mv,mk:!!m.mk}}
@@ -518,7 +524,8 @@ function heard(c,d){if(!d||typeof d!=='object')return;
   else if(d.t==='next')nextRound();
  }else{if(c!==net.conn)return;net.seen=Date.now();
   if(d.t==='full'){quit();lobby('この部屋は満員です。');draw()}
-  else if(d.t==='sync'){let s;try{s=clean(d.S)}catch(e){return}
+  else if(d.t==='sync'){const g=d.game===5?5:3;let s;try{s=clean(d.S,GAMES[g].N)}catch(e){return}
+   if(g!==ui.game){setGame(g);if($('god').open)$('god').close()}else if(s.over&&S.over)s.over.seen=S.over.seen;
    S=s;ui.first=['0','1'].includes(d.first)?d.first:'auto';ui.star=!!d.star;net.wait=false;net.tries=0;net.met=true;dropDrag();note='';
    if(!net.live){net.live=true;say('つながりました。あなたは青。')}
    draw()}}}
@@ -552,17 +559,17 @@ async function enter(role,code,resume){
   else if(!net.live&&!p.open)say('通信サーバーにつながりません。通信を確認して、部屋に入り直してください。')}))}
 setInterval(()=>{if(!online()||!net.live)return;send({t:'ping'});if(Date.now()-net.seen>15000){const c=net.conn;lost(c);if(c)c.close()}},3000);
 document.addEventListener('visibilitychange',()=>{const p=net.peer;if(!document.hidden&&p&&!p.destroyed&&p.disconnected)p.reconnect()});
-$('make').onclick=()=>{S=fresh(lead(0));sel=null;enter('host',rand(6),0)};
-const joinRoom=c=>{S=fresh();sel=null;enter('guest',c)};
+$('make').onclick=()=>{home();S=fresh(lead(0));sel=null;enter('host',rand(6),0)};
+const joinRoom=c=>{home();S=fresh();sel=null;enter('guest',c)};
 $('join').onsubmit=e=>{e.preventDefault();const c=$('code').value.trim().toUpperCase();if(!/^[A-Z2-9]{6}$/.test(c))return say('部屋コードは6文字です。');joinRoom(c)};
-$('leave').onclick=()=>{quit();S=fresh();sel=null;lobby('部屋を出ました。');draw()};
-$('invite').onclick=async()=>{const url=location.origin+location.pathname+'#r-'+net.code,text='はにわ戦争WEB版で対戦しよう！ 部屋コード '+net.code;
+$('leave').onclick=()=>{quit();home();S=fresh();sel=null;lobby('部屋を出ました。');draw()};
+$('invite').onclick=async()=>{const url=location.origin+location.pathname+'#r-'+net.code,text='はにわ戦争WEB版'+(G.n>3?'のカオスモード':'')+'で対戦しよう！ 部屋コード '+net.code;
  if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:'はにわ戦争WEB版',text,url});return}catch(e){if(e.name==='AbortError')return}}
  try{await navigator.clipboard.writeText(text+'\n'+url);say('招待リンクをコピーしました。相手に送って、このまま待つ。')}catch(e){say('このリンクを送ってください： '+url)}};
-function fromLink(){const h=/^#r-([A-Z2-9]{6})$/i.exec(location.hash);if(!h)return false;if(ui.game!==3){if(S)keep[ui.game]=S;ui.modes[ui.game]=ui.mode;setGame(3)}const code=h[1].toUpperCase();if(code===net.code)return true;
+function fromLink(){const h=/^#r-([A-Z2-9]{6})$/i.exec(location.hash);if(!h)return false;const code=h[1].toUpperCase();if(code===net.code)return true;
  let v=null;try{v=JSON.parse(sessionStorage.getItem(ROOM))}catch(e){}
- ui.mode='on';
- if(v&&v.code===code){S={...clean(v.S),past:Array.isArray(v.S.past)?v.S.past:[]};ui.first=v.first;ui.star=v.star;enter('host',code,15)}else joinRoom(code);
+ const mine=v&&v.code===code,g=mine&&v.game===5?5:3;if(g!==ui.game)setGame(g);ui.mode='on';
+ if(mine){S={...clean(v.S,G.N),past:Array.isArray(v.S.past)?v.S.past:[]};ui.first=v.first;ui.star=v.star;enter('host',code,15)}else joinRoom(code);
  return true}
 addEventListener('hashchange',fromLink);
 // まだ人が指していなければ、その回を設定どおりに仕切り直す
